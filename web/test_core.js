@@ -271,6 +271,23 @@ const sloppyAi = async () =>
     }
   });
 
+  check("lotteries: price, provider, an https entry link on a known lottery site, and marked as rush or lottery", () => {
+    const data = require("../data/shows.json");
+    const hosts = ["lottery.broadwaydirect.com", "rush.telecharge.com", "www.luckyseat.com", "www.todaytix.com", "hamiltonmusical.com", "www.aladdinthemusical.com"];
+    const withLotto = data.shows.filter((s) => s.lottery);
+    assert.ok(withLotto.length >= 20, "expected most shows to have a lottery");
+    for (const s of withLotto) {
+      const l = s.lottery;
+      assert.ok(typeof l.price === "number" && l.price > 0 && l.provider, s.title + " lottery needs a price and provider");
+      const u = new URL(l.url);
+      assert.strictEqual(u.protocol, "https:", s.title);
+      assert.ok(hosts.includes(u.hostname), s.title + " lottery link is on an unexpected site: " + u.hostname);
+      assert.strictEqual(l.show_specific, u.hostname !== "rush.telecharge.com", s.title + " show_specific should be false only for Telecharge's shared page");
+      assert.ok(s.rush_or_lottery, s.title + " has a lottery but rush_or_lottery is false");
+      assert.ok(/^https:\/\//.test(l.source), s.title + " lottery needs a source");
+    }
+  });
+
   check("deals disappear the day after they end", () => {
     const show = { deals: [{ text: "A", ends: "2026-11-30", from_price: 70 }, { text: "B", ends: "2026-12-06", from_price: 59 }] };
     assert.deepStrictEqual(R.activeDeals(show, "2026-11-27").map((d) => d.text), ["B", "A"]); // cheapest first

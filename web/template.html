@@ -153,6 +153,9 @@ button.line:hover { background: var(--accent-soft); }
 .swap:hover { background: var(--tint); color: var(--ink); }
 .swap:focus-visible, .seenbtn:focus-visible, .seenchip button:focus-visible, .toast button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.lotto { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--go); font-weight: 700; text-underline-offset: 3px; }
+.lotto svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.lotto small { font-weight: 500; color: var(--muted); }
 .seenbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; background: none; border: 0; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: .18em; }
 .seenbtn:hover { color: var(--ink); }
 .show.fresh { animation: freshIn .5s ease-out; }
@@ -938,6 +941,17 @@ const POSTHOG = /*__POSTHOG__*/null;
       a.setAttribute("aria-label", `${a.textContent.replace(" ↗", "")}: ${p.title} (opens in a new tab)`);
       a.addEventListener("click", () => track("official_link_clicked", { title: p.title, rank: p.rank, with_date: !!p.date, featured: p.featured || null }));
       actions.append(a);
+    }
+    const lotto = (BY_TITLE[p.title] || {}).lottery;
+    if (lotto && lotto.url) {
+      const price = Number.isInteger(lotto.price) ? `$${lotto.price}` : `$${Number(lotto.price).toFixed(2)}`;
+      const l = el("a", "lotto"); l.href = lotto.url; l.target = "_blank"; l.rel = "noopener";
+      l.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10"/></svg>';
+      const words = el("span"); words.append(document.createTextNode(`Enter the ${price} lottery`), el("small", "", lotto.show_specific ? ` (${lotto.provider}) ↗` : ` on ${lotto.provider}: pick this show ↗`));
+      l.append(words);
+      l.setAttribute("aria-label", `Enter the ${price} digital lottery for ${p.title} on ${lotto.provider}${lotto.show_specific ? "" : " (choose the show on that page)"}, opens in a new tab`);
+      l.addEventListener("click", () => track("lottery_clicked", { title: p.title, provider: lotto.provider, price: lotto.price, featured: p.featured || null }));
+      actions.append(l);
     }
     const seenBtn = el("button", "seenbtn"); seenBtn.type = "button";
     seenBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';

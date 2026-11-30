@@ -169,10 +169,15 @@ def show_card(i, p):
         st.write(f"**Price:** {p['price_range']}")
         if p.get("performances"):
             st.write(f"**{fmt_day(p['date'])}:** " + " & ".join(fmt_time(t) for t in p["performances"]))
-        if p["rush_or_lottery"]:
-            st.write("🎟️ Rush or lottery tickets are often available. Check the official show site.")
+        lotto = show.get("lottery")
         if p.get("official_url"):
             st.link_button("Get tickets on the official site ↗", p["official_url"])
+        if lotto and lotto.get("url"):
+            price = f"${lotto['price']:g}" if isinstance(lotto["price"], int) else f"${lotto['price']:.2f}"
+            where = lotto["provider"] if lotto.get("show_specific") else f"{lotto['provider']} (pick this show there)"
+            st.link_button(f"🎟️ Enter the {price} lottery on {where} ↗", lotto["url"])
+        elif p["rush_or_lottery"]:
+            st.write("🎟️ Rush tickets are often available. Check the official show site.")
 
 
 clicked = st.button("Find my shows", type="primary")
