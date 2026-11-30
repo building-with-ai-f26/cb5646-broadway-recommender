@@ -222,8 +222,8 @@ const sloppyAi = async () =>
     const mon = R.recommendLocal(SHOWS, { ...base, date: "2026-11-23" });
     assert.ok(mon.eligibleCount === SHOWS.filter((s) => s.schedule.mon.length).length && mon.eligibleCount < 8);
     assert.ok(mon.picks.filter((p) => p.fits_all_limits).every((p) => p.performances.length));
-    const ii = BY_TITLE["Two Strangers (Carry a Cake Across New York)"];
-    assert.deepStrictEqual(R.violations(ii, { date: "2026-12-02" }), ["it closes Sun, Nov 29"]);
+    const ii = BY_TITLE["& Juliet"];
+    assert.deepStrictEqual(R.violations(ii, { date: "2027-01-06" }), ["it closes Sun, Jan 3"]);
     assert.strictEqual(R.violations(BY_TITLE["Wicked"], { date: "2026-11-23" })[0], "it doesn't play on Mondays");
     const mat = R.recommendLocal(SHOWS, { ...base, date: "2026-12-05", timeOfDay: "matinee" });
     assert.ok(mat.picks.every((p) => p.performances.every((t) => t < "17:00")));
@@ -240,8 +240,8 @@ const sloppyAi = async () =>
     const r = R.recommendLocal(SHOWS, { ...base, exclude: many });
     assert.ok(r.picks.every((p) => !many.includes(p.title)));
   });
-  check("catalog sanity: 37 shows, unique titles, price_low <= price_high", () => {
-    assert.strictEqual(SHOWS.length, 37);
+  check("catalog sanity: 36 shows, unique titles, price_low <= price_high", () => {
+    assert.strictEqual(SHOWS.length, 36);
     assert.strictEqual(new Set(SHOWS.map((s) => s.title)).size, SHOWS.length);
     assert.ok(SHOWS.every((s) => s.price_low <= s.price_high && s.runtime_min > 0));
   });
