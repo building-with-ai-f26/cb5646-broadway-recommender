@@ -927,7 +927,6 @@ const POSTHOG = /*__POSTHOG__*/null;
     fact("clock", "Runtime", fmtRuntime(p.runtime_min) + (p.intermission ? ", with intermission" : ", no intermission"));
     fact("people", "Best for", String(p.age).replace(/^Best /, "Ages "));
     info.append(facts);
-    if (show.price_basis) info.append(el("p", "fine", show.price_basis));
 
     const why = el("section", "why"); why.append(el("h4", "", p.featured ? "Why it's here" : "Why it fits"), el("p", "", p.why_it_fits)); info.append(why);
     const heads = el("div", "heads"); heads.innerHTML = fiSvg("alert");
