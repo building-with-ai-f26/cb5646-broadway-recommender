@@ -173,9 +173,10 @@ def show_card(i, p):
         if p.get("official_url"):
             st.link_button("Get tickets on the official site ↗", p["official_url"])
         if lotto and lotto.get("url"):
-            price = f"${lotto['price']:g}" if isinstance(lotto["price"], int) else f"${lotto['price']:.2f}"
-            where = lotto["provider"] if lotto.get("show_specific") else f"{lotto['provider']} (pick this show there)"
-            st.link_button(f"🎟️ Enter the {price} lottery on {where} ↗", lotto["url"])
+            price = "" if lotto.get("price") is None else (f"${lotto['price']}" if isinstance(lotto["price"], int) else f"${lotto['price']:.2f}")
+            where = lotto["provider"] if lotto.get("show_specific") else f"{lotto['provider']}: find {p['title']} in the list"
+            detail = " · ".join(x for x in (price, where) if x)
+            st.link_button(f"🎟️ Enter the lottery ({detail}) ↗", lotto["url"])
         elif p["rush_or_lottery"]:
             st.write("🎟️ Rush tickets are often available. Check the official show site.")
 

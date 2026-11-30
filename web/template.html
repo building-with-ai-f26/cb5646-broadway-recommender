@@ -944,12 +944,14 @@ const POSTHOG = /*__POSTHOG__*/null;
     }
     const lotto = (BY_TITLE[p.title] || {}).lottery;
     if (lotto && lotto.url) {
-      const price = Number.isInteger(lotto.price) ? `$${lotto.price}` : `$${Number(lotto.price).toFixed(2)}`;
+      const price = lotto.price == null ? "" : Number.isInteger(lotto.price) ? `$${lotto.price}` : `$${Number(lotto.price).toFixed(2)}`;
+      const detail = lotto.show_specific ? [price, lotto.provider].filter(Boolean).join(" · ")
+        : [price, `${lotto.provider}: find ${p.title} in the list`].filter(Boolean).join(" · "); // shared page for many shows
       const l = el("a", "lotto"); l.href = lotto.url; l.target = "_blank"; l.rel = "noopener";
       l.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10"/></svg>';
-      const words = el("span"); words.append(document.createTextNode(`Enter the ${price} lottery`), el("small", "", lotto.show_specific ? ` (${lotto.provider}) ↗` : ` on ${lotto.provider}: pick this show ↗`));
+      const words = el("span"); words.append(document.createTextNode("Enter the lottery"), el("small", "", ` (${detail}) ↗`));
       l.append(words);
-      l.setAttribute("aria-label", `Enter the ${price} digital lottery for ${p.title} on ${lotto.provider}${lotto.show_specific ? "" : " (choose the show on that page)"}, opens in a new tab`);
+      l.setAttribute("aria-label", `Enter the lottery for ${p.title}${price ? ` (${price} tickets)` : ""} on ${lotto.provider}${lotto.show_specific ? "" : ", choose the show on that page"}. Opens in a new tab`);
       l.addEventListener("click", () => track("lottery_clicked", { title: p.title, provider: lotto.provider, price: lotto.price, featured: p.featured || null }));
       actions.append(l);
     }

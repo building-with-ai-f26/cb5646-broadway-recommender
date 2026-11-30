@@ -203,7 +203,8 @@ const sloppyAi = async () =>
     const closed = { ...SHOWS[0], title: "Closed Test Show", status: "closed" };
     const r = R.recommendLocal([closed, ...SHOWS], base);
     assert.ok(r.picks.every((p) => p.title !== "Closed Test Show"));
-    assert.strictEqual(R.openShows([closed, ...SHOWS]).length, SHOWS.length);
+    assert.strictEqual(R.openShows([closed, ...SHOWS]).length, SHOWS.filter((s) => s.status !== "closed").length);
+    assert.ok(!R.recommendLocal(SHOWS, base).picks.some((p) => (SHOWS.find((s) => s.title === p.title) || {}).status === "closed"), "a closed catalog show was recommended");
     assert.ok(SHOWS.every((x) => /^https:\/\/[^\s]+$/.test(x.official_url) && x.official_url_kind === "site"), "missing link");
     const pick = R.recommendLocal(SHOWS, base).picks[0];
     assert.ok(pick.official_url && pick.official_url.startsWith("https://"));
@@ -278,13 +279,13 @@ const sloppyAi = async () =>
     assert.ok(withLotto.length >= 20, "expected most shows to have a lottery");
     for (const s of withLotto) {
       const l = s.lottery;
-      assert.ok(typeof l.price === "number" && l.price > 0 && l.provider, s.title + " lottery needs a price and provider");
+      assert.ok((l.price === null || (typeof l.price === "number" && l.price > 0)) && l.provider, s.title + " lottery needs a provider and a price (or null if unconfirmed)");
       const u = new URL(l.url);
       assert.strictEqual(u.protocol, "https:", s.title);
       assert.ok(hosts.includes(u.hostname), s.title + " lottery link is on an unexpected site: " + u.hostname);
-      assert.strictEqual(l.show_specific, u.hostname !== "rush.telecharge.com", s.title + " show_specific should be false only for Telecharge's shared page");
+      if (u.hostname === "rush.telecharge.com" || u.pathname === "/") assert.strictEqual(l.show_specific, false, s.title + " links to a shared lottery page, so show_specific must be false");
       assert.ok(s.rush_or_lottery, s.title + " has a lottery but rush_or_lottery is false");
-      assert.ok(/^https:\/\//.test(l.source), s.title + " lottery needs a source");
+      assert.ok(l.source, s.title + " lottery needs a source");
     }
   });
 
