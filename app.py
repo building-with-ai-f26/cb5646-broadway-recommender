@@ -373,9 +373,8 @@ def infer_when(lower, today):
     return out
 
 
-def infer_answers(text, today=None):
-    """Guess the form answers from a description. Returns only what the text clearly says:
-    who, mood, budget (number, or None for any price), showType, age, first, rules."""
+def _infer_once(text, today=None):
+    """Read the answers from one stretch of text (see infer_answers)."""
     lower = str(text or "").lower()
     out = {}
 
@@ -449,6 +448,72 @@ def infer_answers(text, today=None):
     if "time_of_day" in when:
         out["timeOfDay"] = when["time_of_day"]
     return out
+
+
+_CORRECTION = re.compile(r"\b(actually|instead|scratch that|change of plans?|on second thought|correction|now it'?s|turns out)\b", re.I)
+
+
+def _sentence_spans(text):
+    """Where each sentence starts and ends. "$12.50" is not a sentence break. Same rule as web/recommender.js."""
+    spans, start = [], 0
+    for m in re.finditer(r"[.!?;]+(?=\s|$)|\n+", text):
+        spans.append((start, m.end()))
+        start = m.end()
+    if start < len(text):
+        spans.append((start, len(text)))
+    return [(a, b) for a, b in spans if text[a:b].strip()]
+
+
+def infer_answers(text, today=None):
+    """Guess the form answers from a description. Returns only what the text clearly says:
+    who, mood, budget (number, or None for any price), showType, age, first, rules.
+    When a later sentence says something different ("...make us cry. Actually we'd rather laugh."),
+    the later sentence wins. Kids still win over other company unless a later sentence corrects it."""
+    text = str(text or "")
+    out = _infer_once(text, today)
+    parts = [text[a:b] for a, b in _sentence_spans(text)]
+    if len(parts) < 2:
+        return out
+    for part in parts:
+        got = _infer_once(part, today)
+        for k in ("mood", "showType", "budget"):
+            if k in got:
+                out[k] = got[k]
+        if "who" in got and (out.get("who") != "kids" or got["who"] == "kids" or _CORRECTION.search(part)):
+            out["who"] = got["who"]
+        if "date" in got:
+            out["date"] = got["date"]
+            if "timeOfDay" in got:
+                out["timeOfDay"] = got["timeOfDay"]
+            else:
+                out.pop("timeOfDay", None)
+    if out.get("who") != "kids":
+        out.pop("age", None)
+    return out
+
+
+def infer_change(before, after, today=None):
+    """What newly typed text says compared with the text before: only answers whose value changed in the
+    edited sentences, so fixing a typo does not undo an answer someone picked by hand."""
+    before, after = str(before or ""), str(after or "")
+    if before == after:
+        return {}
+    p = 0
+    while p < len(before) and p < len(after) and before[p] == after[p]:
+        p += 1
+    s = 0
+    while s < len(before) - p and s < len(after) - p and before[-1 - s] == after[-1 - s]:
+        s += 1
+
+    def around(text, lo, hi):
+        spans = _sentence_spans(text)
+        a = next((x for x, y in spans if y > lo), lo)
+        b = next((y for x, y in reversed(spans) if x < hi), hi)
+        return text[min(a, lo):max(b, hi)]
+
+    was = infer_answers(around(before, p, len(before) - s), today)
+    now = infer_answers(around(after, p, len(after) - s), today)
+    return {k: v for k, v in now.items() if v != was.get(k)}
 
 
 # ---------------------------------------------------------------- the recommender

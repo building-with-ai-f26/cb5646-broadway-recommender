@@ -624,7 +624,8 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
 
-  function inferAnswers(text, today) {
+  // Read the answers from one stretch of text (see inferAnswers for how later sentences win).
+  function inferOnce(text, today) {
     const lower = String(text || "").toLowerCase();
     const out = {};
     const said = (re) => { const m = re.exec(lower); return m && !negativeBefore(lower, m.index) ? m : null; };
@@ -679,8 +680,55 @@
     return out;
   }
 
+  // Sentences, with where each one starts and ends. "$12.50" and "a.m." are not sentence breaks.
+  function sentenceSpans(text) {
+    const spans = [], re = /[.!?;]+(?=\s|$)|\n+/g;
+    let start = 0, m;
+    while ((m = re.exec(text))) { spans.push([start, m.index + m[0].length]); start = m.index + m[0].length; }
+    if (start < text.length) spans.push([start, text.length]);
+    return spans.filter(([a, b]) => text.slice(a, b).trim());
+  }
+  const CORRECTION = /\b(actually|instead|scratch that|change of plans?|on second thought|correction|now it'?s|turns out)\b/i;
+
+  // Read the answers from a description. When a later sentence says something different
+  // ("...make us cry. Actually we'd rather laugh."), the later sentence wins, so people can add to
+  // or correct what they wrote. Kids still win over other company unless a later sentence corrects it.
+  function inferAnswers(text, today) {
+    text = String(text || "");
+    const out = inferOnce(text, today);
+    const parts = sentenceSpans(text).map(([a, b]) => text.slice(a, b));
+    if (parts.length < 2) return out;
+    for (const part of parts) {
+      const got = inferOnce(part, today);
+      for (const k of ["mood", "showType", "budget"]) if (k in got) out[k] = got[k];
+      if ("who" in got && (out.who !== "kids" || got.who === "kids" || CORRECTION.test(part))) out.who = got.who;
+      if ("date" in got) { out.date = got.date; if ("timeOfDay" in got) out.timeOfDay = got.timeOfDay; else delete out.timeOfDay; }
+    }
+    if (out.who !== "kids") delete out.age;
+    return out;
+  }
+
+  // What newly typed text says, compared with the text as it was before. Returns only the answers whose
+  // value changed in the sentences that were edited, so fixing a typo does not undo an answer someone picked.
+  function inferChange(before, after, today) {
+    before = String(before || ""); after = String(after || "");
+    if (before === after) return {};
+    let p = 0; while (p < before.length && p < after.length && before[p] === after[p]) p++;
+    let s = 0; while (s < before.length - p && s < after.length - p && before[before.length - 1 - s] === after[after.length - 1 - s]) s++;
+    const around = (text, from, to) => {
+      const spans = sentenceSpans(text);
+      const a = spans.filter(([x, y]) => y > from).map(([x]) => x)[0] ?? from;
+      const b = spans.filter(([x]) => x < to).map(([, y]) => y).pop() ?? to;
+      return text.slice(Math.min(a, from), Math.max(b, to));
+    };
+    const was = inferAnswers(around(before, p, before.length - s), today), now = inferAnswers(around(after, p, after.length - s), today);
+    const out = {};
+    for (const k of Object.keys(now)) if (JSON.stringify(now[k]) !== JSON.stringify(was[k])) out[k] = now[k];
+    return out;
+  }
+
   return {
-    DEALBREAKERS, LONG_RUNTIME_MIN, SHOW_TYPES, inferAnswers, openShows, available,
+    DEALBREAKERS, LONG_RUNTIME_MIN, SHOW_TYPES, inferAnswers, inferChange, openShows, available,
     timesOn, fmtDay, fmtTime, addDays, weekdayOf, isHolidayWeek, todayIso, DAY_NAMES, minAge, parseAges, violations, closeness, priceText,
     analyzeText, scoreShow, recommendLocal, recommendWithAI, buildAiPrompt, prepare, parseJson, runtimeText, previewsNote,
     activeDeals, featuredPicks,

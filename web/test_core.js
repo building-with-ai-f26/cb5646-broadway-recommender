@@ -325,6 +325,21 @@ const sloppyAi = async () =>
     }
   });
 
+  check("inferAnswers: a later sentence wins when the description is added to or corrected", () => {
+    const base = "Date night with my partner. Something romantic that might make us cry, a musical, $150 max per ticket.";
+    const more = R.inferAnswers(base + " Actually my mom is coming instead, and we'd rather laugh. A play is fine.", "2026-11-29");
+    assert.strictEqual(more.who, "family"); assert.strictEqual(more.mood, "laugh"); assert.strictEqual(more.showType, "play"); assert.strictEqual(more.budget, 150);
+    assert.strictEqual(R.inferAnswers(base + " Budget is now $90.", "2026-11-29").budget, 90);
+    assert.strictEqual(R.inferAnswers("Taking my kids, youngest is 8. My wife is coming too.", "2026-11-29").who, "kids");
+    assert.strictEqual(R.inferAnswers("Taking my kids, youngest is 8. Actually it's just me and my wife now.", "2026-11-29").who, "date");
+  });
+  check("inferChange: new words can change a picked answer, fixing a typo cannot", () => {
+    const base = "Date night with my partner. Something romantic that might make us cry, a musical.";
+    assert.deepStrictEqual(R.inferChange(base, base + " Something that will make us laugh.", "2026-11-29"), { mood: "laugh" });
+    assert.deepStrictEqual(R.inferChange(base, base.replace("romantic", "romantc"), "2026-11-29"), {});
+    assert.deepStrictEqual(R.inferChange(base, base + " We are so excited", "2026-11-29"), {});
+  });
+
   console.log(failures ? `\n${failures} check(s) failed.` : "\nAll web checks passed.");
   process.exit(failures ? 1 : 0);
 })();
