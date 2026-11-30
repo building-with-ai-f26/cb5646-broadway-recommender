@@ -556,6 +556,14 @@ Secondary feature (built in the command-line prototype, not yet in the web app):
               <li><strong>Tests:</strong> new checks that every show has a description and every deal a source and end date, that deals expire, that the first-load picks follow the rules, and that the Python and web apps choose the same picks on 8 date and seen-show combinations.</li>
             </ul>
           </li>
+          <li><strong>Shipped Nov 29 (pull requests #35 to #42):</strong>
+            <ul>
+              <li><strong>Enter the lottery:</strong> 34 of the 36 open shows now have an "Enter the lottery" link on their card, with the lottery price and where to enter (Broadway Direct, TodayTix, Lucky Seat, Telecharge or the show's own site). Telecharge links say which show to find in its list. & Juliet and Chicago have no digital lottery (rush only), so they have no link. Links and prices were confirmed against Playbill and the lottery sites, with corrections from me, and the Monday task now checks them every week. Works in both the web app and Streamlit.</li>
+              <li><strong>Testing improvements:</strong> four rules for good output; a 10-input test set (5 normal, 3 messy, 2 adversarial) with a free scorer (<code>python tests/eval.py</code>); a before/after run on the same inputs; a fix to a bug in the scorer itself; a regression check in <code>node web/test_core.js</code> for every bug the eval found; and a new Streamlit test (<code>tests/test_picks_follow_changes_streamlit.py</code>) that changes answers after picks with a fake Claude, so it costs nothing.</li>
+              <li><strong>Output quality improvements:</strong> inputs passing all four rules went from 1 of 10 to 10 of 10. Prices are read as the real amount ("under $30", "USD 90", "$5"); typos, slang and negative numbers are handled; each "why it fits" ends with what sets that show apart; the heads-up is written for the person (kids' ages, end time on their date, price near their max, previews, closing, things to avoid) and never shows a past date; and picks follow anything added to the description, with a note saying what was read.</li>
+              <li><strong>Also:</strong> the per-card price note was removed, and this page gained the Output Quality section, PRD v4 and lottery screenshots.</li>
+            </ul>
+          </li>
           <li><strong>What broke / changed:</strong>
             <ul>
               <li>The first version of the popular picks used three full-size cards, about 2,000 px tall on desktop and 2,700 px on phones. They looked like the answer and pushed the questions out of view. They are now a compact strip with a progress line on top (about 410 px on desktop, 480 px on phones).</li>
