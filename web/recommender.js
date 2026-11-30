@@ -364,6 +364,65 @@
     return bits.join(" ") || "Check the official show page for details.";
   }
 
+  // The heads-up on a full-fit pick: the one or two facts about this show that matter most for this person
+  // (kids' ages, budget, the night they picked, first show, what they said they'd rather avoid), most
+  // important first. Falls back to the catalog caution when nothing personal applies.
+  function personalCaution(show, input, ctx, today) {
+    today = today || todayIso();
+    const out = [];
+    const add = (weight, text) => out.push({ weight, text });
+    const youngest = input.who === "kids" ? Math.min(...parseAges(input.kidsAges).filter((a) => a > 0), 99) : 99;
+    const kids = input.who === "kids", warn = show.content_warnings || [];
+    const when = input.date || today;
+    const addMin = (hhmm, mins) => { const [h, m] = hhmm.split(":").map(Number), t = h * 60 + m + mins; return `${String(Math.floor(t / 60) % 24).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
+
+    // Things they told us they'd rather avoid.
+    for (const t of (ctx && ctx.dislikes) || []) if (hasTag(show, t.tags)) add(10, `It has some ${t.name.replace(/ shows$/, "")} elements, which you said you'd rather avoid.`);
+    // Kids: age guidance and content.
+    if (kids && youngest < 99) {
+      const min = minAge(show);
+      if (min && youngest - min <= 1) add(9, `Recommended for ${min}+, so your ${youngest}-year-old is at the youngest end.`);
+      if (warn.length) add(8, `Content to know for a ${youngest}-year-old: ${joinList(warn.slice(0, 2))}.`);
+      if (show.runtime_min >= 140 || (youngest < 8 && show.runtime_min >= 120))
+        add(7, `It runs ${runtimeText(show)}, a long sit for a ${youngest}-year-old.`);
+    } else if (kids && warn.length) add(7, `Content to know with kids along: ${joinList(warn.slice(0, 2))}.`);
+    // Grown-up company: content worth knowing in mixed company.
+    if (!kids && input.who === "family" && warn.some((w) => /sexual|profan|language|crude|innuendo|bawdy/.test(w)))
+      add(6, `Has ${joinList(warn.filter((w) => /sexual|profan|language|crude|innuendo|bawdy/.test(w)).slice(0, 2))}, worth knowing with family along.`);
+    // The night they picked: when it lets out.
+    if (input.date) {
+      const times = timesOn(show, input.date, input.timeOfDay || null);
+      if (times.length) {
+        const t = times[times.length === 1 ? 0 : (input.timeOfDay === "matinee" ? 0 : times.length - 1)];
+        add(kids ? 7 : 5, `On ${fmtDay(input.date)} the ${fmtTime(t)} show lets out around ${fmtTime(addMin(t, show.runtime_min))}${timesOn(show, input.date, null).length === 1 ? " (the only performance that day)" : ""}.`);
+      }
+    }
+    // Money: close to their limit, or a cheaper way in.
+    const lotto = show.lottery && show.lottery.price;
+    if (input.maxPrice && show.price_low >= input.maxPrice * 0.75)
+      add(7, `Cheapest seats are about $${show.price_low}, close to your $${input.maxPrice} max${lotto && lotto < show.price_low ? `; the $${lotto} lottery is a cheaper way in` : ""}.`);
+    else if (!input.maxPrice && show.price_high >= 300) add(3, `Good seats can run up to $${show.price_high}.`);
+    // Timing: previews and closing.
+    if (show.status === "previews" && show.opens && when < show.opens)
+      add(6, `Still in previews until ${fmtDay(show.opens)}: reviews aren't out yet and the show can still change.`);
+    if (show.closes) {
+      const days = (Date.parse(show.closes) - Date.parse(when)) / 86400000;
+      if (days >= 0 && days <= 28) add(8, `It closes ${fmtDay(show.closes)}, so book soon.`);
+    }
+    // First Broadway show.
+    if (input.firstShow === true && !show.first_timer)
+      add(6, `Not the easiest first show${(show.not_for || []).length ? `: not ideal for ${show.not_for[0]}` : ""}.`);
+    if (!show.intermission && show.runtime_min >= 100) add(4, `It runs ${runtimeText(show).replace(", no intermission", "")} straight through, with no intermission.`);
+    // Current catalog notes (sightlines, limited runs), then who it isn't for.
+    const note = currentNote(show.note, today).replace(/^Very new\.\s*/, "");
+    if (note) add(5, note);
+    if ((show.not_for || []).length) add(2, `Not ideal for ${joinList(show.not_for.slice(0, 2))}.`);
+    if (!kids && warn.length) add(2, `Content notes: ${joinList(warn.slice(0, 3))}.`);
+
+    const picked = out.sort((a, b) => b.weight - a.weight).slice(0, 2).map((x) => x.text);
+    return picked.join(" ") || cautionText(show, today);
+  }
+
   /** Add the performance times on the chosen date to each pick (for the card). */
   function withTimes(picks, shows, input) {
     if (!input.date) return picks;
@@ -495,7 +554,7 @@
     let slice = ranked.map((r, i) => ({ ...r, rank: i + 1 })).slice(start, start + want);
     if (slice.length < want && eligible.length > want)
       slice = slice.concat(ranked.slice(0, want - slice.length).map((r, i) => ({ ...r, rank: i + 1 })));
-    const picks = slice.map((r) => ({ ...makePick(r.show, whyText(r.show, r.reasons), cautionText(r.show, input.today), true), rank: r.rank }));
+    const picks = slice.map((r) => ({ ...makePick(r.show, whyText(r.show, r.reasons), personalCaution(r.show, input, ctx, input.today), true), rank: r.rank }));
     const message = addNearMisses(picks, shows, limits, eligible.length);
     picks.forEach((p, i) => { if (!p.rank) p.rank = i + 1; });
     withTimes(picks, shows, input);
@@ -702,9 +761,9 @@
     // Optional answers.
     if (/\b(first (?:time|broadway|show|musical|play)|never been|never seen a broadway|new to broadway)\b/.test(lower)) out.first = "yes";
     const rules = [];
-    if (/\b(no|hate|not into|avoid|can'?t stand|nothing|skip)\b[^.,;!?]{0,20}\bjukebox/.test(lower)) rules.push("jukebox");
-    if (/\b(nothing too long|not too long|short|under (?:two|2) hours|can'?t sit (?:still|long))\b/.test(lower)) rules.push("long runtime");
-    if (/\b(nothing (?:too )?loud|not too loud|quiet|sensitive to (?:noise|sound))\b/.test(lower)) rules.push("loud effects");
+    if (/\b(no|hates?|not into|avoid|can'?t stand|nothing|skip|dislikes?|(?:do|does)n'?t like|not a fan of)\b[^.,;!?]{0,20}\bjukebox/.test(lower)) rules.push("jukebox");
+    if (/\b(nothing too long|not too long|short|under (?:two|2) hours|can'?t sit (?:still|long)|(?:longer|more) than (?:two|2) hours|(?:over|past) (?:two|2) hours|(?:two|2) hours (?:max|tops))\b/.test(lower)) rules.push("long runtime");
+    if (/\b(nothing (?:too )?loud|not too loud|too loud|quiet|sensitive to (?:noise|sound)|loud noises?)\b/.test(lower)) rules.push("loud effects");
     if (/\b(nothing (?:too )?dark|nothing heavy|no heavy|nothing sad|keep it light|no violence)\b/.test(lower)) rules.push("adult themes");
     if (rules.length) out.rules = rules;
     Object.assign(out, inferWhen(lower, today || todayIso()));
@@ -761,7 +820,7 @@
   return {
     DEALBREAKERS, LONG_RUNTIME_MIN, SHOW_TYPES, inferAnswers, inferChange, openShows, available,
     timesOn, fmtDay, fmtTime, addDays, weekdayOf, isHolidayWeek, todayIso, DAY_NAMES, minAge, parseAges, violations, closeness, priceText,
-    analyzeText, scoreShow, cautionText, recommendLocal, recommendWithAI, buildAiPrompt, prepare, parseJson, runtimeText, previewsNote,
+    analyzeText, scoreShow, cautionText, personalCaution, recommendLocal, recommendWithAI, buildAiPrompt, prepare, parseJson, runtimeText, previewsNote,
     activeDeals, featuredPicks,
   };
 });

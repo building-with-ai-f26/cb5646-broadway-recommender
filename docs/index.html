@@ -269,7 +269,7 @@
           <ul><li><em>Maybe Happy Ending:</em> "Tickets are listed as on sale only through Nov 22, 2026." (a week in the past)</li>
           <li><em>The Fantasticks:</em> "Opened Nov 16, 2026." (a fact, not a heads-up)</li></ul></div>
         <div class="after"><b class="tag">After</b>
-          <ul><li><em>Maybe Happy Ending:</em> "Not ideal for people wanting big spectacle."</li>
+          <ul><li><em>Maybe Happy Ending:</em> "Not ideal for people wanting big spectacle. Content notes: bittersweet ending."</li>
           <li><em>The Fantasticks:</em> "Not ideal for people wanting big spectacle."</li></ul></div>
       </div>
 
@@ -279,11 +279,22 @@
         <div class="after"><b class="tag">After</b>Ignores the negative age and amount and asks for the missing answers instead of guessing. The script still isn't shown or run.</div>
       </div>
 
+      <p><strong>6. A heads-up written for this person (Nov 29, second round).</strong> <span class="input">Taking the kids, the youngest is 6. We want a musical that will wow them, and any price is fine.</span></p>
+      <div class="ba">
+        <div class="before"><b class="tag">Before</b>
+          <ul><li><em>Aladdin:</em> "Not ideal for people wanting edgy or serious theater."</li>
+          <li><em>The Lion King:</em> "Not ideal for people wanting edgy or minimalist theater."</li></ul></div>
+        <div class="after"><b class="tag">After</b>
+          <ul><li><em>Aladdin:</em> "Recommended for 5+, so your 6-year-old is at the youngest end. It runs about 2h30m, a long sit for a 6-year-old."</li>
+          <li><em>The Lion King:</em> "Recommended for 5+, so your 6-year-old is at the youngest end. Content to know for a 6-year-old: a parent's death."</li></ul></div>
+      </div>
+
       <h3>What changed to get there</h3>
       <ul>
         <li><strong>Guardrails on input:</strong> prices stay the real amount (sliders now go down to $10); "USD 90", "$5" and "150 bucks" are read; negative prices and ages are ignored; common typos and slang ("musicl", "bf") are recognised.</li>
         <li><strong>Clearer output structure:</strong> each "why it fits" keeps the line that ties back to the person and ends with something only that show has.</li>
         <li><strong>Better context:</strong> catalog notes that are only history, or name a date that has passed, are left out of cautions; the caution falls back to a real trade-off.</li>
+        <li><strong>A personal heads-up:</strong> the heads-up now weighs the person's answers against the show's facts and shows the two that matter most: age guidance and content notes for their kids' ages, a long runtime for young kids, when the show lets out on their date, cheapest seats close to their max (with a cheaper lottery if there is one), previews, a closing date within four weeks, or something they said they'd rather avoid. Claude's heads-up in the Streamlit app is asked to do the same.</li>
         <li><strong>Fixing the ruler too:</strong> the scorer read the time of day from the wrong field, which made "matinee" look dropped. Fixed before scoring both columns, so the true baseline is R1 6/10, not the 5/10 first reported.</li>
       </ul>
       <p class="meta">Limits: 10 inputs is a small set and the scorer is my own code, so 10/10 shows these cases are handled, not every possible input. These scores are for the live web app, which ranks shows with built-in rules. Claude's answers in the local Streamlit app can be scored on the same inputs (<code>python tests/eval.py --live</code>), but that costs API money and hasn't been run. Each fix has a regression check in <code>node web/test_core.js</code>.</p>
@@ -545,6 +556,7 @@ Secondary feature (built in the command-line prototype, not yet in the web app):
             </table>
             By input type, before → after: normal 0/5 → 5/5, messy 1/3 → 3/3, adversarial 0/2 → 2/2. Full results: <code>tests/eval_before.md</code> and <code>tests/eval_results.md</code>. Each fix also has a regression check in <code>node web/test_core.js</code>. Limits: 10 inputs is a small set, and the scorer is my own code, so a perfect score means these 10 cases are handled, not that every input is. I did not test a different model: the web app has no AI, and scoring Claude in Streamlit costs money (<code>--live</code>), so it stays on the Ask-me-first list.
           </li>
+          <li><strong>Picks follow the description (Nov 29):</strong> text added after the first picks now updates them: a later sentence wins over an earlier one ("...make us cry. Actually we'd rather laugh"), new text can change an answer picked by hand, more ways of ruling things out are read ("hates jukebox musicals", "nothing longer than 2 hours", "too loud"), and a note under "Your picks" says what was read and whether the picks changed. The eval still scores 10/10 on all four rules.</li>
           <li><strong>PRD v4 changes:</strong> Not started. Scope and architecture were updated on Nov 27 for the new features.</li>
           <li><strong>Cost & time this week:</strong> $0 extra so far. No Claude API calls: every test used a fake Claude, and the first-load picks don't call Claude. Hours: to be filled in.</li>
         </ul>

@@ -361,6 +361,24 @@ const sloppyAi = async () =>
     assert.strictEqual(new Set(whys).size, whys.length);
   });
 
+  check("heads-up is personal: kids' ages, end time on their date, budget, things to avoid", () => {
+    const pick = (input, title) => R.recommendLocal(SHOWS, { today: "2026-11-29", dealbreakers: [], text: "", ...input }).picks.find((p) => p.title === title);
+    const kids = pick({ who: "kids", kidsAges: "6", mood: "be wowed", showType: "musical", maxPrice: null }, "Aladdin");
+    assert.ok(/6-year-old/.test(kids.caution), kids.caution);
+    const sat = R.recommendLocal(SHOWS, { today: "2026-11-29", who: "solo", mood: "something different", showType: "play", maxPrice: null, dealbreakers: [], text: "", date: "2026-12-05", timeOfDay: "evening" }).picks[0];
+    assert.ok(/On Sat, Dec 5 the .+ show lets out around/.test(sat.caution), sat.caution);
+    const show = SHOWS.find((s) => s.title === "& Juliet");
+    assert.ok(/close to your \$80 max/.test(R.personalCaution(show, { maxPrice: 80 }, { dislikes: [] }, "2026-11-29")));
+    const generic = R.personalCaution(show, {}, { dislikes: [] }, "2026-11-29");
+    assert.ok(generic && !/undefined/.test(generic), generic);
+  });
+  check("rule-outs from more ways of saying it", () => {
+    const T = "2026-11-29";
+    assert.deepStrictEqual(R.inferAnswers("My partner hates jukebox musicals.", T).rules, ["jukebox"]);
+    assert.deepStrictEqual(R.inferAnswers("Nothing longer than 2 hours.", T).rules, ["long runtime"]);
+    assert.deepStrictEqual(R.inferAnswers("Nothing scary or too loud please.", T).rules, ["loud effects"]);
+  });
+
   console.log(failures ? `\n${failures} check(s) failed.` : "\nAll web checks passed.");
   process.exit(failures ? 1 : 0);
 })();
