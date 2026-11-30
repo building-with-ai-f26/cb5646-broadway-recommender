@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FIOsO12lH3pztNk4E0t8F4oviyOKG1nk/awpcHkDJwM=' 'sha256-razXG5tSMu8+JQUjuWBEJSK3rwcj4zE8pAEpbATLQFs=' 'sha256-pza+L+fV7A6aC0xyfdqI8bbEQVVtdIKxqrqYH+9BNNw=' https://us-assets.i.posthog.com; connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FIOsO12lH3pztNk4E0t8F4oviyOKG1nk/awpcHkDJwM=' 'sha256-UFWWKUNHoeffd/6k0rhB4KNX9Feyzhqa8R4FKA6RPjU=' 'sha256-pza+L+fV7A6aC0xyfdqI8bbEQVVtdIKxqrqYH+9BNNw=' https://us-assets.i.posthog.com; connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Broadway Concierge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -752,11 +752,17 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
   // Every "why" line ends with something only this show has (its tags and who it suits), so three picks
   // never read as the same sentence.
   function whyText(show, reasons) {
-    const picked = reasons.slice(0, 2);
+    const picked = reasons.slice(0, 3);
     const tags = (show.tags || []).slice(0, 2), suits = (show.good_for || []).slice(0, 1);
-    const own = tags.length ? `Known for: ${joinList(tags)}${suits.length ? `, a hit with ${suits[0]}` : ""}` :
-      suits.length ? `A hit with ${joinList(show.good_for.slice(0, 2))}` : "";
-    if (!picked.some((r) => /^(Matches your interest|Similar to)/.test(r)) && own) picked.push(own);
+    const own = tags.length ? `Known for: ${joinList(tags)}${suits.length ? `; suits ${suits[0]}` : ""}` :
+      suits.length ? `Suits ${joinList(show.good_for.slice(0, 2))}` : "";
+    // Keep what ties the pick to the person ("Matches your interest in…"); the generic who-line gives way.
+    if (own && !picked.some((r) => r.startsWith("Similar to"))) {
+      const generic = picked.findIndex((r) => /^(Good for|Works)/.test(r));
+      if (picked.length === 3 && generic >= 0) picked.splice(generic, 1);
+      if (picked.length === 3) picked.pop();
+      picked.push(own);
+    }
     if (!picked.length) return "Good for: " + (show.good_for || []).join(", ") + ".";
     return picked.join(". ") + ".";
   }

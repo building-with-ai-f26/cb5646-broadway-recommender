@@ -312,11 +312,17 @@
   // Every "why" line ends with something only this show has (its tags and who it suits), so three picks
   // never read as the same sentence.
   function whyText(show, reasons) {
-    const picked = reasons.slice(0, 2);
+    const picked = reasons.slice(0, 3);
     const tags = (show.tags || []).slice(0, 2), suits = (show.good_for || []).slice(0, 1);
-    const own = tags.length ? `Known for: ${joinList(tags)}${suits.length ? `, a hit with ${suits[0]}` : ""}` :
-      suits.length ? `A hit with ${joinList(show.good_for.slice(0, 2))}` : "";
-    if (!picked.some((r) => /^(Matches your interest|Similar to)/.test(r)) && own) picked.push(own);
+    const own = tags.length ? `Known for: ${joinList(tags)}${suits.length ? `; suits ${suits[0]}` : ""}` :
+      suits.length ? `Suits ${joinList(show.good_for.slice(0, 2))}` : "";
+    // Keep what ties the pick to the person ("Matches your interest in…"); the generic who-line gives way.
+    if (own && !picked.some((r) => r.startsWith("Similar to"))) {
+      const generic = picked.findIndex((r) => /^(Good for|Works)/.test(r));
+      if (picked.length === 3 && generic >= 0) picked.splice(generic, 1);
+      if (picked.length === 3) picked.pop();
+      picked.push(own);
+    }
     if (!picked.length) return "Good for: " + (show.good_for || []).join(", ") + ".";
     return picked.join(". ") + ".";
   }

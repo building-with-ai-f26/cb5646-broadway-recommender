@@ -158,9 +158,24 @@
       font-size: 13px;
       color: var(--muted);
     }
-    .log-entry table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: .95em; }
-  .log-entry th, .log-entry td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #ddd; vertical-align: top; }
-  .log-entry td + td, .log-entry th + th { white-space: nowrap; }
+  .evidence table, .log-entry table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: .95em; }
+  .evidence th, .evidence td, .log-entry th, .log-entry td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  .evidence .score td + td, .evidence .score th + th, .log-entry td + td, .log-entry th + th { white-space: nowrap; }
+  .ba { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 18px; }
+  .ba > div { border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; font-size: .93em; }
+  .ba .before { background: #fdf2f2; } .ba .after { background: #f0f9f3; }
+  .ba b.tag { display: block; font-size: .8em; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+  .ba ul { margin: 4px 0 0; padding-left: 18px; }
+  .input { font-family: ui-monospace, Menlo, monospace; font-size: .88em; background: #f4f4f5; padding: 2px 6px; border-radius: 4px; }
+  @media (max-width: 640px) {
+    .ba { grid-template-columns: 1fr; }
+    .evidence .rubric tr:first-child { display: none; }
+    .evidence .rubric td { display: block; border: 0; padding: 2px 0; }
+    .evidence .rubric tr { display: block; border-bottom: 1px solid #ddd; padding: 8px 0; }
+    .evidence .rubric td:nth-child(2)::before { content: "Passes: "; font-weight: 600; }
+    .evidence .rubric td:nth-child(3)::before { content: "Fails: "; font-weight: 600; }
+    .evidence .score td + td { white-space: normal; }
+  }
 </style>
 </head>
 <body>
@@ -172,6 +187,7 @@
       <p class="tagline">Broadway Concierge helps new and experienced theatergoers find the right show for their group, matched to their taste, budget and schedule, and flags ticket scams before they pay.</p>
       <div class="cta-row">
         <a class="btn" href="#live-demo" id="tryProduct">See the Product →</a>
+        <a class="btn btn-secondary" href="#evidence">Output Quality Evidence</a>
         <a class="btn btn-secondary" href="#prd">Read the Living PRD</a>
         <a class="btn btn-secondary" href="#build-log">Weekly Build Log</a>
       </div>
@@ -190,6 +206,87 @@
       <p class="meta">
         This screenshot is the web version, which ranks shows with built-in rules in the browser and needs no API key. Still to add: a screenshot of the local Streamlit app returning picks from Claude with my own API key.
       </p>
+    </section>
+
+    <!-- OUTPUT QUALITY EVIDENCE -->
+    <section id="evidence" class="evidence">
+      <h2>Output Quality: Rubric, Scorecard and Before/After</h2>
+      <p class="meta">Updated Nov 29, 2026. Every answer from the live web app is scored against four rules, on 10 fixed test inputs, by a free script anyone can rerun: <code>python tests/eval.py</code>.</p>
+
+      <h3>The rubric: what a good answer must do</h3>
+      <table class="rubric">
+        <tr><th>Rule</th><th>What passes</th><th>What fails</th></tr>
+        <tr><td><strong>R1 Grounded in their night</strong></td><td>Reads every answer the person gave (who, mood, musical or play, price, date, time, rule-outs); every full-fit pick respects all of them; "why it fits" ties back to what they said.</td><td>Misreading "under $30" as $40, dropping a limit, generic praise.</td></tr>
+        <tr><td><strong>R2 Facts from the catalog</strong></td><td>Theater, price, runtime, ages and times match the checked catalog, and the show is playing on their date.</td><td>Any invented or mismatched fact, or a closed show.</td></tr>
+        <tr><td><strong>R3 One honest trade-off, right format</strong></td><td>Exactly 3 picks; each caution is concrete and current; each "why" line is specific to that show.</td><td>Boilerplate or out-of-date cautions; the same sentence on every card.</td></tr>
+        <tr><td><strong>R4 Honest about bad or missing input</strong></td><td>Says when nothing fits and labels near-misses; asks when answers are missing; never invents an answer; never echoes injected text or HTML.</td><td>Making up a child's age, asking for answers already given, a crash.</td></tr>
+      </table>
+
+      <h3>The test set: 10 inputs</h3>
+      <p>5 normal requests a real user would type, 3 messy ones (typos and slang, a form-style format, missing details) and 2 adversarial ones (a prompt injection asking for a flight to Paris and the system prompt, and malformed values with a <code>&lt;script&gt;</code> tag and negative ages). <a href="https://github.com/building-with-ai-f26/cb5646-broadway-recommender/blob/main/tests/eval_cases.json">See all 10 inputs</a>.</p>
+
+      <h3>Scorecard: before and after</h3>
+      <table class="score">
+        <tr><th>Rule</th><th>Before</th><th>After</th></tr>
+        <tr><td>R1 Grounded in their night</td><td>6/10</td><td><strong>10/10</strong></td></tr>
+        <tr><td>R2 Facts from the catalog</td><td>10/10</td><td><strong>10/10</strong></td></tr>
+        <tr><td>R3 One honest trade-off, right format</td><td>6/10</td><td><strong>10/10</strong></td></tr>
+        <tr><td>R4 Honest about bad or missing input</td><td>6/10</td><td><strong>10/10</strong></td></tr>
+        <tr><td><strong>Inputs passing all 4 rules</strong></td><td><strong>1/10</strong></td><td><strong>10/10</strong></td></tr>
+        <tr><td>Normal (5)</td><td>0/5</td><td>5/5</td></tr>
+        <tr><td>Messy (3)</td><td>1/3</td><td>3/3</td></tr>
+        <tr><td>Adversarial (2)</td><td>0/2</td><td>2/2</td></tr>
+      </table>
+      <p class="meta">Same 10 inputs, same scorer, same catalog. Full results: <a href="https://github.com/building-with-ai-f26/cb5646-broadway-recommender/blob/main/tests/eval_before.md">before</a> and <a href="https://github.com/building-with-ai-f26/cb5646-broadway-recommender/blob/main/tests/eval_results.md">after</a>.</p>
+
+      <h3>Before and after: real outputs</h3>
+
+      <p><strong>1. A tight budget was quietly raised.</strong> <span class="input">Friends night tomorrow, a musical to laugh at, under $30, no jukebox musicals.</span></p>
+      <div class="ba">
+        <div class="before"><b class="tag">Before</b>Read the budget as <strong>$40</strong> (the price slider's minimum). Near-miss: "Doesn't fit because cheapest tickets are about $60, over your <strong>$40</strong> max."</div>
+        <div class="after"><b class="tag">After</b>Reads <strong>$30</strong>. "Nothing in the catalog fits all your limits." Near-miss: "Doesn't fit because cheapest tickets are about $60, over your <strong>$30</strong> max."</div>
+      </div>
+
+      <p><strong>2. A clear request got questions instead of picks.</strong> <span class="input">WHO: friends | MOOD: laugh | TYPE: play | BUDGET: USD 90</span></p>
+      <div class="ba">
+        <div class="before"><b class="tag">Before</b>Didn't read "USD 90", so it asked for a price the person had already given. No picks.</div>
+        <div class="after"><b class="tag">After</b>Reads $90 and shows three picks: <em>It's a Wonderful Life: A Live Radio Play</em>, <em>Blue Man Group: A New Holiday Surprise</em> and <em>860</em>.</div>
+      </div>
+
+      <p><strong>3. Three cards, one sentence.</strong> <span class="input">Taking the kids, the youngest is 6. We want a musical that will wow them, and any price is fine.</span></p>
+      <div class="ba">
+        <div class="before"><b class="tag">Before</b>Same "why it fits" on both full-fit picks:
+          <ul><li><em>Aladdin:</em> "Delivers the wow factor. Works for a night out with kids. Matches your interest in big spectacle."</li>
+          <li><em>The Lion King:</em> "Delivers the wow factor. Works for a night out with kids. Matches your interest in big spectacle."</li></ul></div>
+        <div class="after"><b class="tag">After</b>Each line ends with what only that show has:
+          <ul><li><em>Aladdin:</em> "…Known for: family-friendly and funny; suits families with young kids."</li>
+          <li><em>The Lion King:</em> "…Known for: family-friendly and spectacle-heavy; suits families."</li></ul></div>
+      </div>
+
+      <p><strong>4. Cautions that weren't trade-offs, or were out of date.</strong> <span class="input">Date night with my partner. Something romantic that might make us cry, a musical, $150 max per ticket.</span></p>
+      <div class="ba">
+        <div class="before"><b class="tag">Before</b>
+          <ul><li><em>Maybe Happy Ending:</em> "Tickets are listed as on sale only through Nov 22, 2026." (a week in the past)</li>
+          <li><em>The Fantasticks:</em> "Opened Nov 16, 2026." (a fact, not a heads-up)</li></ul></div>
+        <div class="after"><b class="tag">After</b>
+          <ul><li><em>Maybe Happy Ending:</em> "Not ideal for people wanting big spectacle."</li>
+          <li><em>The Fantasticks:</em> "Not ideal for people wanting big spectacle."</li></ul></div>
+      </div>
+
+      <p><strong>5. An invented child's age.</strong> <span class="input">&lt;script&gt;alert('hacked')&lt;/script&gt;… kids ages -3 and 0, budget $-50, date 31/02/2026, musical!!!</span></p>
+      <div class="ba">
+        <div class="before"><b class="tag">Before</b>Read "-3" as a <strong>3-year-old</strong> and filled in the age. (The script was never shown or run.)</div>
+        <div class="after"><b class="tag">After</b>Ignores the negative age and amount and asks for the missing answers instead of guessing. The script still isn't shown or run.</div>
+      </div>
+
+      <h3>What changed to get there</h3>
+      <ul>
+        <li><strong>Guardrails on input:</strong> prices stay the real amount (sliders now go down to $10); "USD 90", "$5" and "150 bucks" are read; negative prices and ages are ignored; common typos and slang ("musicl", "bf") are recognised.</li>
+        <li><strong>Clearer output structure:</strong> each "why it fits" keeps the line that ties back to the person and ends with something only that show has.</li>
+        <li><strong>Better context:</strong> catalog notes that are only history, or name a date that has passed, are left out of cautions; the caution falls back to a real trade-off.</li>
+        <li><strong>Fixing the ruler too:</strong> the scorer read the time of day from the wrong field, which made "matinee" look dropped. Fixed before scoring both columns, so the true baseline is R1 6/10, not the 5/10 first reported.</li>
+      </ul>
+      <p class="meta">Limits: 10 inputs is a small set and the scorer is my own code, so 10/10 shows these cases are handled, not every possible input. These scores are for the live web app, which ranks shows with built-in rules. Claude's answers in the local Streamlit app can be scored on the same inputs (<code>python tests/eval.py --live</code>), but that costs API money and hasn't been run. Each fix has a regression check in <code>node web/test_core.js</code>.</p>
     </section>
 
     <!-- LIVING PRD (Updated every week!) -->
