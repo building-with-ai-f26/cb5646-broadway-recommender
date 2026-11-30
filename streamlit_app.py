@@ -82,7 +82,7 @@ def prefill():
             put("no_limit", True)
         elif "no_limit" not in ss.manual and "max_price" not in ss.manual:
             ss.no_limit = False
-            ss.max_price = max(40, min(400, round(got["budget"] / 10) * 10))
+            ss.max_price = max(10, min(400, round(got["budget"] / 10) * 10))
             filled.append("max_price")
     if got.get("first") == "yes":
         put("first_show", "Yes")
@@ -130,7 +130,7 @@ with col1:
                           on_change=mark_manual, args=("first_show",))
 with col2:
     no_limit = st.checkbox("No budget limit", key="no_limit", on_change=mark_manual, args=("no_limit",))
-    max_price = None if no_limit else st.slider("Max price per ticket ($)", 40, 400, step=10, key="max_price",
+    max_price = None if no_limit else st.slider("Max price per ticket ($)", 10, 400, step=10, key="max_price",
                                                 on_change=mark_manual, args=("max_price",))
     go_date = st.date_input("When are you going? (optional)", key="go_date", min_value=dt.date.today(),
                             format="MM/DD/YYYY", on_change=mark_manual, args=("go_date",),

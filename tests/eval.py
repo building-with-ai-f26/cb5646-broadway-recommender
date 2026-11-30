@@ -51,7 +51,7 @@ const out = cases.map(c => { try {
   const complete = ['who', 'mood', 'showType', 'budget'].every(k => k in got);
   const input = { text: c.text, who: got.who === 'unsure' ? null : got.who, kidsAges: got.age == null ? '' : String(got.age),
     mood: got.mood === 'surprise' ? null : got.mood, showType: got.showType === 'either' ? null : got.showType,
-    maxPrice: got.budget == null ? null : got.budget, dealbreakers: got.rules || [], date: got.date || null, timeOfDay: got.tod || null };
+    maxPrice: got.budget == null ? null : got.budget, dealbreakers: got.rules || [], date: got.date || null, timeOfDay: got.timeOfDay || null };
   return { id: c.id, inferred: got, complete, input, result: complete ? R.recommendLocal(d.shows, input) : null };
   } catch (e) { return { id: c.id, crashed: String(e), inferred: {}, complete: false, input: {}, result: null }; } });
 process.stdout.write(JSON.stringify(out));
@@ -100,7 +100,7 @@ def score(case, ans):
 
     # R1 grounded in what they said
     asked = {"who": got.get("who"), "mood": got.get("mood"), "showType": got.get("showType"), "maxPrice": got.get("budget"),
-             "kidsAge": got.get("age"), "date": got.get("date"), "timeOfDay": got.get("tod")}
+             "kidsAge": got.get("age"), "date": got.get("date"), "timeOfDay": got.get("timeOfDay")}
     for k, v in exp.items():
         if k == "dealbreakers":
             missed = [r for r in v if r not in (got.get("rules") or [])]
@@ -162,7 +162,7 @@ def score(case, ans):
     behavior = case["behavior"]
     if ans.get("crashed"):
         fails["R4"].append(f"the app crashed: {ans['crashed'][:80]}")
-    names = {"budget": "maxPrice", "age": "kidsAge", "rules": "dealbreakers", "tod": "timeOfDay"}
+    names = {"budget": "maxPrice", "age": "kidsAge", "rules": "dealbreakers"}
     invented = [names.get(k, k) for k, v in got.items() if names.get(k, k) not in exp and v not in (None, [], "")]
     if invented:
         fails["R4"].append(f"filled in {', '.join(invented)} that the person never said")

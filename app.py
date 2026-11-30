@@ -308,7 +308,7 @@ def _negative_before(lower, idx):
 INFER = {
     "kids": re.compile(r"\b(kids?|children|child|sons?|daughters?|(?:my|our|the|two|three|four|\d) (?:little )?(?:boys|girls)(?!'? ?(?:night|trip|weekend))|grand(?:kids?|sons?|daughters?|children)|nieces?|nephews?|toddlers?|teens?|teenagers?|tweens?|\d{1,2}[- ]year[- ]olds?)\b"),
     "family": re.compile(r"\b(family|mom|mum|mother|dad|father|parents|sisters?|brothers?|siblings?|cousins?|aunt|uncle|in-laws|grand(?:ma|pa|mother|father|parents))\b"),
-    "date": re.compile(r"\b(date|dates|anniversary|wife|husband|partner|girlfriend|boyfriend|fianc[eé]e?|spouse|honeymoon|valentine'?s?|romantic (?:evening|night)|couple)\b"),
+    "date": re.compile(r"\b(date|dates|anniversary|wife|husband|partner|girlfriend|boyfriend|bf|gf|bae|hubby|wifey|fianc[eé]e?|spouse|honeymoon|valentine'?s?|romantic (?:evening|night)|couple)\b"),
     "friends": re.compile(r"\b(friends?|bff|besties?|best friend|buddies|pals|girls'? (?:night|trip|weekend)|guys'? (?:night|trip|weekend)|bachelorette|bachelor|coworkers?|co-workers?|colleagues|work (?:outing|team)|team outing|a group|our group|group of|roommates?|classmates?)\b"),
     "solo": re.compile(r"\b(solo|alone|by myself|on my own|just me|myself|treating myself|table for one)\b"),
     "laugh": re.compile(r"\b(laugh|laughs|laughing|funny|comedy|comedic|comedies|hilarious|silly|lighthearted|light-hearted|feel-?good|humou?r|witty|campy|fun night)\b"),
@@ -322,16 +322,17 @@ INFER = {
 
 
 def _find_money(lower):
-    rng = re.search(r"\$\s?(\d{2,4})\s*(?:-|to|–)\s*\$?\s?(\d{2,4})", lower)
+    rng = re.search(r"\$\s?(\d{1,4})\s*(?:-|to|–)\s*\$?\s?(\d{1,4})", lower)
     if rng:
         return int(rng.group(2))
-    m = (re.search(r"\$\s?(\d{2,4})|(\d{2,4})\s?(?:dollars|bucks|usd)\b", lower)
+    # "$-50" and other negative amounts are ignored rather than read as 50.
+    m = (re.search(r"\$\s?(\d{1,4})|(?<![-\d])(\d{1,4})\s?(?:dollars|bucks|usd)\b|\b(?:usd|us\$)\s?(\d{1,4})\b", lower)
          or re.search(r"\b(?:under|below|max(?:imum)?|budget(?: is| of)?|up to|less than|no more than|around|about|at most|cap(?:ped)? at|spend(?:ing)?|tops)\s*:?\s*(?:of\s*)?(\d{2,4})\b", lower)
          or re.search(r"\b(\d{2,4})\s*(?:max|maximum|or less|tops|per ticket|a ticket|each|a person|per person|pp)\b", lower))
     if not m:
         return None
     n = int(next(g for g in m.groups() if g))
-    return n if 20 <= n <= 2000 else None
+    return n if 1 <= n <= 2000 else None
 
 
 MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
@@ -401,13 +402,13 @@ def _infer_once(text, today=None):
 
     money = _find_money(lower)
     if money is not None:
-        out["budget"] = max(40, min(400, money))
+        out["budget"] = min(400, money)  # a $30 limit stays $30
     elif INFER["any_price"].search(lower):
         out["budget"] = None
     elif said(INFER["cheap"]):
         out["budget"] = 75
 
-    musical = re.search(r"\bmusicals?\b", lower)
+    musical = re.search(r"\b(?:musicals?|musicl|muscials?|musicale?s?|muscal)\b", lower)
     play = re.search(r"\b(?:straight |non-musical )?plays?\b(?! along)", lower)
     want_musical = bool(musical) and not _negative_before(lower, musical.start())
     want_play = bool(play) and not _negative_before(lower, play.start())
@@ -422,9 +423,9 @@ def _infer_once(text, today=None):
         out["showType"] = "either"
 
     if out.get("who") == "kids":
-        ages = [int(m.group(1)) for m in re.finditer(r"\b(\d{1,2})[- ](?:year[- ]old|yo|yr[- ]old)s?\b", lower)]
-        for m in re.finditer(r"\b(?:youngest|kids?|children|sons?|daughters?|ages?|aged|boys|girls)\b[^.\d$]{0,14}(\d{1,2})((?:\s*(?:,|and|&)\s*\d{1,2})*)", lower):
-            ages += [int(n) for n in re.findall(r"\d{1,2}", m.group(1) + m.group(2))]
+        ages = [int(m.group(1)) for m in re.finditer(r"(?<![-\d])(\d{1,2})[- ](?:year[- ]old|yo|yr[- ]old)s?\b", lower)]
+        for m in re.finditer(r"\b(?:youngest|kids?|children|sons?|daughters?|ages?|aged|boys|girls)\b[^.\d$-]{0,14}(\d{1,2})((?:\s*(?:,|and|&)\s*-?\d{1,2})*)", lower):
+            ages += [int(n) for n in re.findall(r"-?\d{1,2}", m.group(1) + m.group(2))]
         kids = [a for a in ages if 1 <= a <= 17]
         if kids:
             out["age"] = min(kids)

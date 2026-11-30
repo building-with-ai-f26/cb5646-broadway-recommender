@@ -158,7 +158,10 @@
       font-size: 13px;
       color: var(--muted);
     }
-  </style>
+    .log-entry table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: .95em; }
+  .log-entry th, .log-entry td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  .log-entry td + td, .log-entry th + th { white-space: nowrap; }
+</style>
 </head>
 <body>
   <div class="container">
@@ -428,7 +431,23 @@ Secondary feature (built in the command-line prototype, not yet in the web app):
             </ul>
             Claude's Streamlit answers can be scored on the same set with <code>python tests/eval.py --live</code> (about $0.02 a request); not run yet.
           </li>
-          <li><strong>Results and improvements:</strong> Next, fix the three problems above and rerun the eval to show the change.</li>
+          <li><strong>Results and improvements (Nov 29):</strong> I read every failure, fixed the causes, and reran the exact same 10 inputs.
+            <ul>
+              <li><strong>A correction to the baseline first:</strong> the scorer itself read the time of day from the wrong field, so "matinee dropped" was the eval's mistake, not the app's. With the scorer fixed, the before score is R1 6/10 (not 5/10); everything else is unchanged. Before and after below use the same fixed scorer.</li>
+              <li><strong>Better reading of what people type (guardrails on input):</strong> a price limit stays the real amount ("under $30" is $30, not $40; the price sliders now go down to $10); "USD 90", "$5 budget" and "150 bucks" are read; negative amounts and ages ("$-50", "ages -3") are ignored instead of turned positive; common typos and slang ("musicl", "bf") are recognised.</li>
+              <li><strong>Clearer output (structure):</strong> every "why it fits" line now ends with what only that show has (its tags and who it suits), so three picks never repeat the same sentence.</li>
+              <li><strong>Honest, current cautions (context):</strong> catalog notes that are only history ("Opened Nov 16") or name a date that has passed ("on sale only through Nov 22") are left out. The caution then falls back to a real trade-off: who it's not for, content notes, a long runtime, no intermission, or how expensive good seats get.</li>
+            </ul>
+            <table>
+              <tr><th>Rule</th><th>Before</th><th>After</th></tr>
+              <tr><td>R1 Grounded in their input</td><td>6/10</td><td>10/10</td></tr>
+              <tr><td>R2 Facts from the catalog</td><td>10/10</td><td>10/10</td></tr>
+              <tr><td>R3 Specific trade-offs, right format</td><td>6/10</td><td>10/10</td></tr>
+              <tr><td>R4 Honest about bad or missing input</td><td>6/10</td><td>10/10</td></tr>
+              <tr><td>Inputs passing all 4 rules</td><td>1/10</td><td>10/10</td></tr>
+            </table>
+            By input type, before → after: normal 0/5 → 5/5, messy 1/3 → 3/3, adversarial 0/2 → 2/2. Full results: <code>tests/eval_before.md</code> and <code>tests/eval_results.md</code>. Each fix also has a regression check in <code>node web/test_core.js</code>. Limits: 10 inputs is a small set, and the scorer is my own code, so a perfect score means these 10 cases are handled, not that every input is. I did not test a different model: the web app has no AI, and scoring Claude in Streamlit costs money (<code>--live</code>), so it stays on the Ask-me-first list.
+          </li>
           <li><strong>PRD v4 changes:</strong> Not started. Scope and architecture were updated on Nov 27 for the new features.</li>
           <li><strong>Cost & time this week:</strong> $0 extra so far. No Claude API calls: every test used a fake Claude, and the first-load picks don't call Claude. Hours: to be filled in.</li>
         </ul>
