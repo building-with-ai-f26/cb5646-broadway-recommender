@@ -405,7 +405,24 @@ Secondary feature (built in the command-line prototype, not yet in the web app):
               <li>Three shows tied for the best deal at $59. The tie now goes to shows that suit first-timers and younger audiences, so The Fantasticks is picked instead of The Book of Mormon (17+).</li>
             </ul>
           </li>
-          <li><strong>Results and improvements:</strong> Not started (depends on the chosen track).</li>
+          <li><strong>Rules for good output (Nov 29):</strong> what separates a useful answer from generic AI filler in Broadway Concierge.
+            <ol>
+              <li><strong>Grounded in their night:</strong> every pick fits all of the person's hard limits (price, kids' ages, musical or play, rule-outs, date), and "why it fits" connects back to what they said ("romantic and emotional, which fits your date night, and under your $150"), never generic praise ("a beloved Broadway classic!").</li>
+              <li><strong>Specific facts from the catalog, nothing made up:</strong> show, theater, price, runtime, ages, times, deals and links come from the checked catalog, not the AI's memory, and the show is running on their date. No invented casts, reviews, discounts or prices.</li>
+              <li><strong>One honest trade-off per pick, in the right format:</strong> exactly three ranked picks, each with one caution that is true of that show and matters to that person ("2h45, long for a 6-year-old"), not boilerplate ("tickets may sell out!"). Short and scannable, not an essay.</li>
+              <li><strong>Honest about missing, bad or impossible input:</strong> if nothing fits, say so and label each near-miss with the limit it breaks. If the request is vague, show what was assumed. If it's nonsense, ask for the four answers instead of making them up. Never quietly drop a limit.</li>
+            </ol>
+          </li>
+          <li><strong>Eval baseline (Nov 29):</strong> <code>python tests/eval.py</code> scores the live web app's answers to 10 sample requests (normal, impossible, vague and nonsense) against the 4 rules. It is free and needs no API key. Results: <strong>R1 grounded 7/10, R2 catalog facts 10/10, R3 specific trade-offs 5/10, R4 honest 10/10.</strong> What it found:
+            <ul>
+              <li><strong>Misread requests (R1):</strong> "under $30" is read as $40, so a $30 budget quietly becomes $40; "Saturday matinee" loses "matinee"; and "a play with no intermission, something that will move us" drops both the mood and the no-intermission limit.</li>
+              <li><strong>Copy-paste reasons (R3):</strong> in 4 of the 6 normal requests that got picks, all three picks had the same "why it fits" sentence.</li>
+              <li><strong>Weak or stale cautions (R3):</strong> some cautions are not trade-offs ("Opened Nov 16, 2026"), and two are out of date ("on sale only through Nov 22", "scheduled to open Nov 9").</li>
+              <li><strong>What already works:</strong> every fact on every card matched the catalog, impossible requests said so and labeled each near-miss with what it breaks, and vague or nonsense text was never filled in with invented answers.</li>
+            </ul>
+            The 3 sample requests that already pass every rule were the kids-aged-3 request, "something fun" and gibberish. Claude's Streamlit answers can be scored the same way with <code>python tests/eval.py --live</code> (about $0.02 a request); not run yet.
+          </li>
+          <li><strong>Results and improvements:</strong> Next, fix the three problems above and rerun the eval to show the change.</li>
           <li><strong>PRD v4 changes:</strong> Not started. Scope and architecture were updated on Nov 27 for the new features.</li>
           <li><strong>Cost & time this week:</strong> $0 extra so far. No Claude API calls: every test used a fake Claude, and the first-load picks don't call Claude. Hours: to be filled in.</li>
         </ul>

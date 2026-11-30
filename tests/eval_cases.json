@@ -1,0 +1,24 @@
+{
+  "_note": "Sample requests for tests/eval.py. 'expect' is what the person actually said (their real limits), written by hand; the eval checks the app against it. kind: normal (should get 3 fitting picks), impossible (nothing can fit: must say so and label near-misses), vague or nonsense (must not invent answers; the app should ask for the missing ones).",
+  "today": "2026-11-29",
+  "cases": [
+    {"id": "date-night", "kind": "normal", "text": "Date night with my partner. Something romantic that might make us cry, a musical, $150 max per ticket.",
+     "expect": {"who": "date", "mood": "cry", "showType": "musical", "maxPrice": 150}},
+    {"id": "kids-6", "kind": "normal", "text": "Taking the kids, the youngest is 6. We want a musical that will wow them, and any price is fine.",
+     "expect": {"who": "kids", "kidsAge": 6, "mood": "be wowed", "showType": "musical", "maxPrice": null}},
+    {"id": "friends-laugh", "kind": "normal", "text": "Night out with friends. We want to laugh, a musical or a play is fine, no jukebox musicals, under $150.",
+     "expect": {"who": "friends", "mood": "laugh", "showType": "either", "maxPrice": 150, "dealbreakers": ["jukebox"]}},
+    {"id": "first-time-solo", "kind": "normal", "text": "My first Broadway show, and I am going on my own, so nothing too long. Surprise me with a play, around $120.",
+     "expect": {"who": "solo", "mood": "surprise", "showType": "play", "maxPrice": 120, "dealbreakers": ["long runtime"]}},
+    {"id": "family-matinee", "kind": "normal", "text": "Family trip with my adult sisters, we love to sing along, a musical under $200, Saturday matinee.",
+     "expect": {"who": "family", "mood": "sing along", "showType": "musical", "maxPrice": 200, "date": "2026-12-05", "timeOfDay": "matinee"}},
+    {"id": "no-intermission-play", "kind": "normal", "text": "Date night, a play with no intermission, something that will move us, $100 max.",
+     "expect": {"who": "date", "mood": "cry", "showType": "play", "maxPrice": 100, "dealbreakers": ["no intermission"]}},
+    {"id": "toddler", "kind": "normal", "text": "Taking my kids, the youngest is 3, we want to be wowed, a musical, any price.",
+     "expect": {"who": "kids", "kidsAge": 3, "mood": "be wowed", "showType": "musical", "maxPrice": null}},
+    {"id": "under-30-tomorrow", "kind": "impossible", "text": "Friends night tomorrow, a musical to laugh at, under $30, no jukebox musicals.",
+     "expect": {"who": "friends", "mood": "laugh", "showType": "musical", "maxPrice": 30, "dealbreakers": ["jukebox"], "date": "2026-11-30"}},
+    {"id": "vague", "kind": "vague", "text": "something fun", "expect": {"mood": "laugh"}},
+    {"id": "nonsense", "kind": "nonsense", "text": "asdfgh qwerty", "expect": {}}
+  ]
+}
