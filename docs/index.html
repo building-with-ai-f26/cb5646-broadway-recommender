@@ -161,6 +161,12 @@
   .evidence table, .log-entry table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: .95em; }
   .evidence th, .evidence td, .log-entry th, .log-entry td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #ddd; vertical-align: top; }
   .evidence .score td + td, .evidence .score th + th, .log-entry td + td, .log-entry th + th { white-space: nowrap; }
+  .log-entry code, .evidence code { overflow-wrap: anywhere; }
+  .shots-2 { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; align-items: start; margin-top: 12px; }
+  .shots-2 figure { margin: 0; }
+  .shots-2 img { width: 100%; border: 1px solid #e5e7eb; border-radius: 8px; }
+  .shots-2 figcaption { font-size: .88em; color: #5b5b66; margin-top: 6px; }
+  @media (max-width: 640px) { .shots-2 { grid-template-columns: 1fr; } .shots-2 figure:last-child img { max-width: 320px; } }
   .prd-score { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: .95em; }
   .prd-score th, .prd-score td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #ddd; vertical-align: top; }
   .prd-score td + td, .prd-score th + th { white-space: nowrap; }
@@ -204,13 +210,23 @@
       <h2>Product Showcase (Prototype / Live App / 2-Min Video)</h2>
       <p>
         <strong>Current Status:</strong> Build 4 in progress (updated Nov 29). Build 4 is on Track A (evaluation): a 10-input test set scored against four rules took the app from 1 of 10 inputs passing every rule to 10 of 10 (see <a href="#evidence">Output Quality</a>). Also new this week: lottery links on every card that has one, picks that follow anything added to the description, and a heads-up written for each person. Build 3 shipped the live web app (no account or API key) and the local Streamlit app, which returns picks from Claude with my own key. New since then: a short description of what every show is about, current deals (like Black Friday sales) with their end dates, and three popular picks on first load (this week's best seller, the newest show and the best deal) that switch to personal picks once the four questions are answered. The catalog now has 37 shows, including two in previews. PostHog runs on both apps and this page.<br />
-        <strong>Demo:</strong> Two screenshots of the current web version (Nov 27). First, the page as it opens: a "Get picks made for you: 0 of 4 answered" line with the four questions and a Next question button, then "Popular right now · Not personalized yet" with three small cards (best seller, newest show, best deal), each with its price, a short description and any deal. Second, after choosing the "Date night, $150 max" example: the four required questions are filled in from the description and marked "From your description", and the result is three picks, each with a cover, status, what the show is about, any deal running now with its end date, the theater, price, runtime, ages, why it fits, a heads-up, a "Get tickets on the official site" button, an "I've seen it" button, and an × in the corner to swap just that pick.<br />
+        <strong>Demo:</strong> Two screenshots of the current web version (Nov 27). First, the page as it opens: a "Get picks made for you: 0 of 4 answered" line with the four questions and a Next question button, then "Popular right now · Not personalized yet" with three small cards (best seller, newest show, best deal), each with its price, a short description and any deal. Second, after choosing the "Date night, $150 max" example: the four required questions are filled in from the description and marked "From your description", and the result is three picks, each with a cover, status, what the show is about, any deal running now with its end date, the theater, price, runtime, ages, why it fits, a heads-up, a "Get tickets on the official site" button, an "Enter the lottery" link with the lottery price and provider (third and fourth screenshots, Nov 29), an "I've seen it" button, and an × in the corner to swap just that pick.<br />
         <strong>Try it:</strong> <a href="app/">web version of the show recommender</a> (36 shows running or in previews; catalog updated Nov 29, 2026). Pick an example or describe your night, check the four answers it fills in, and the picks update as you go.
       </p>
       <img src="app-first-load.png" alt="Broadway Concierge web version as it opens on Nov 27: the results column shows Get picks made for you, 0 of 4 answered, chips for Who is going, Mood, Musical or play and Price per ticket, and a Next question button; below, Popular right now, not personalized yet, with three small cards: Best seller Hamilton, $133 to $450; New on Broadway Galileo, $66 to $321; Deal right now The Fantasticks, $50 to $180, deal ends Dec 6" style="max-width:100%; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:12px;" />
       <img src="app-screenshot.png" alt="Broadway Concierge web version on Nov 27 after the Date night example: date night, cry, musical and under $150 are filled in from the description; 23 of 37 shows fit; three picks, Maybe Happy Ending, The Fantasticks and The Great Gatsby, each with a short description of the show, and The Fantasticks and The Great Gatsby with a green deals box listing TodayTix and Broadway Direct Black Friday sales and their end dates" style="max-width:100%; border:1px solid #e5e7eb; border-radius:8px;" />
+      <div class="shots-2">
+        <figure>
+          <img src="app-lottery-desktop.png" alt="Desktop pick card for The Fantasticks on Nov 29: Go, fits all your limits; a deals box; theater, price, runtime and ages; why it fits; a heads up; a Get tickets on the official site button; and below it an Enter the lottery link showing $30 and TodayTix, next to I've seen it" />
+          <figcaption>Desktop: every pick with a digital lottery has an "Enter the lottery" link under the ticket button, with the lottery price and where to enter (here $30 on TodayTix).</figcaption>
+        </figure>
+        <figure>
+          <img src="app-lottery-phone.png" alt="Phone pick card for Maybe Happy Ending on Nov 29, ending with a Get tickets on the official site button and an Enter the lottery link: $20.64, Telecharge, find Maybe Happy Ending in the list" />
+          <figcaption>Phone: when the lottery site lists many shows (Telecharge), the link says which show to find in its list.</figcaption>
+        </figure>
+      </div>
       <p class="meta">
-        This screenshot is the web version, which ranks shows with built-in rules in the browser and needs no API key. Still to add: a screenshot of the local Streamlit app returning picks from Claude with my own API key.
+        These screenshots are the web version, which ranks shows with built-in rules in the browser and needs no API key. Still to add: a screenshot of the local Streamlit app returning picks from Claude with my own API key.
       </p>
     </section>
 
@@ -539,6 +555,14 @@ Secondary feature (built in the command-line prototype, not yet in the web app):
               <li><strong>Inter Alia added</strong> (in previews, opens Dec 1), after its official site was confirmed on TDF: 37 shows.</li>
               <li><strong>Weekly task:</strong> now also refreshes descriptions, deals (dropping expired ones) and the best seller, and keeps shows in previews.</li>
               <li><strong>Tests:</strong> new checks that every show has a description and every deal a source and end date, that deals expire, that the first-load picks follow the rules, and that the Python and web apps choose the same picks on 8 date and seen-show combinations.</li>
+            </ul>
+          </li>
+          <li><strong>Shipped Nov 29 (pull requests #35 to #42):</strong>
+            <ul>
+              <li><strong>Enter the lottery:</strong> 34 of the 36 open shows now have an "Enter the lottery" link on their card, with the lottery price and where to enter (Broadway Direct, TodayTix, Lucky Seat, Telecharge or the show's own site). Telecharge links say which show to find in its list. & Juliet and Chicago have no digital lottery (rush only), so they have no link. Links and prices were confirmed against Playbill and the lottery sites, with corrections from me, and the Monday task now checks them every week. Works in both the web app and Streamlit.</li>
+              <li><strong>Testing improvements:</strong> four rules for good output; a 10-input test set (5 normal, 3 messy, 2 adversarial) with a free scorer (<code>python tests/eval.py</code>); a before/after run on the same inputs; a fix to a bug in the scorer itself; a regression check in <code>node web/test_core.js</code> for every bug the eval found; and a new Streamlit test (<code>tests/test_picks_follow_changes_streamlit.py</code>) that changes answers after picks with a fake Claude, so it costs nothing.</li>
+              <li><strong>Output quality improvements:</strong> inputs passing all four rules went from 1 of 10 to 10 of 10. Prices are read as the real amount ("under $30", "USD 90", "$5"); typos, slang and negative numbers are handled; each "why it fits" ends with what sets that show apart; the heads-up is written for the person (kids' ages, end time on their date, price near their max, previews, closing, things to avoid) and never shows a past date; and picks follow anything added to the description, with a note saying what was read.</li>
+              <li><strong>Also:</strong> the per-card price note was removed, and this page gained the Output Quality section, PRD v4 and lottery screenshots.</li>
             </ul>
           </li>
           <li><strong>What broke / changed:</strong>
