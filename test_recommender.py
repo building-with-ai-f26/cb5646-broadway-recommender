@@ -112,7 +112,7 @@ def run_offline():
             dmiss.append((text, picked, want))
     shows_by = {s["title"]: s for s in load_shows()}
     ok_limit = (v_(shows_by["Wicked"], date="2026-11-23") == ["it doesn't play on Mondays"]
-                and v_(shows_by["Two Strangers (Carry a Cake Across New York)"], date="2026-12-02") == ["it closes Sun, Nov 29"]
+                and v_(shows_by["& Juliet"], date="2027-01-06") == ["it closes Sun, Jan 3"]
                 and all(t < "17:00" for t in times_on(shows_by["Hamilton"], "2026-11-21", "matinee")))
     print(("PASS " if not dmiss and ok_limit else "FAIL ") + f"dates: {len(data['date_cases']) - len(dmiss)}/{len(data['date_cases'])} date phrases, limits ok={ok_limit}")
     for m in dmiss:
@@ -145,7 +145,7 @@ def run_offline():
         js = py  # Node not installed: the web test covers the JS side
     fantasticks = next(s for s in data_shows if s["title"] == "The Fantasticks")
     deals_ok = len(active_deals(fantasticks, "2026-11-30")) == 2 and len(active_deals(fantasticks, "2026-12-01")) == 1 and not active_deals(fantasticks, "2026-12-07")
-    ok_feat = py == js and py[0] == [["best_seller", "Hamilton"], ["new", "Galileo"], ["deal", "The Fantasticks"]] and deals_ok
+    ok_feat = py == js and py[0] == [["best_seller", "Hamilton"], ["new", "Galileo"], ["deal", "Downstate"]] and deals_ok
     print(("PASS " if ok_feat else "FAIL ") + f"first-load picks match the web app on {len(py)} cases; deals expire after their end date")
     failures += not ok_feat
 
