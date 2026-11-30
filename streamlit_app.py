@@ -5,7 +5,7 @@ import datetime as dt
 import time
 
 from analytics import new_visitor_id, track
-from app import (DEALBREAKERS, LONG_RUNTIME_MIN, RateLimiter, active_deals, featured_picks, fmt_day, fmt_time, infer_answers,
+from app import (DEALBREAKERS, LONG_RUNTIME_MIN, RateLimiter, active_deals, featured_picks, fmt_day, fmt_time, infer_answers, infer_change,
                  load_featured, load_shows, recommend_shows)
 
 st.set_page_config(page_title="Broadway Concierge", page_icon="🎭")
@@ -42,18 +42,27 @@ DEFAULTS = {"who": "(not sure)", "kids_ages": "", "mood": "(any)", "show_type": 
             "no_limit": False, "max_price": 150, "dealbreakers": [], "go_date": None, "time_of_day": "Any time"}
 for key, value in DEFAULTS.items():
     st.session_state.setdefault(key, value)
-st.session_state.setdefault("manual", set())   # fields the person changed by hand: never overwritten
+st.session_state.setdefault("manual", set())   # fields the person changed by hand: kept until newer text says otherwise
+st.session_state.setdefault("picked_at", {})   # the description as it was when each of those fields was changed
 st.session_state.setdefault("filled", [])      # fields filled in from the description
 
 
 def mark_manual(key):
     st.session_state.manual.add(key)
+    st.session_state.picked_at[key] = st.session_state.get("text", "")
 
 
 def prefill():
-    """Fill the form from the description, skipping anything the person set by hand."""
-    got = infer_answers(st.session_state.text)
+    """Fill the form from the description. A later sentence wins over an earlier one. Anything the person set
+    by hand stays, unless they have since typed something new that says otherwise ("actually my mom is coming")."""
     ss, filled = st.session_state, []
+    got = infer_answers(ss.text)
+    source = {"who": "who", "kids_ages": "age", "mood": "mood", "show_type": "showType", "first_show": "first",
+              "no_limit": "budget", "max_price": "budget", "go_date": "date", "time_of_day": "timeOfDay"}
+    for key in list(ss.manual):
+        if key in source and source[key] in infer_change(ss.picked_at.get(key, ""), ss.text):
+            ss.manual.discard(key)
+            ss.picked_at.pop(key, None)
 
     def put(key, value):
         if key not in ss.manual:
@@ -73,7 +82,7 @@ def prefill():
             put("no_limit", True)
         elif "no_limit" not in ss.manual and "max_price" not in ss.manual:
             ss.no_limit = False
-            ss.max_price = max(40, min(400, round(got["budget"] / 10) * 10))
+            ss.max_price = max(10, min(400, round(got["budget"] / 10) * 10))
             filled.append("max_price")
     if got.get("first") == "yes":
         put("first_show", "Yes")
@@ -121,7 +130,7 @@ with col1:
                           on_change=mark_manual, args=("first_show",))
 with col2:
     no_limit = st.checkbox("No budget limit", key="no_limit", on_change=mark_manual, args=("no_limit",))
-    max_price = None if no_limit else st.slider("Max price per ticket ($)", 40, 400, step=10, key="max_price",
+    max_price = None if no_limit else st.slider("Max price per ticket ($)", 10, 400, step=10, key="max_price",
                                                 on_change=mark_manual, args=("max_price",))
     go_date = st.date_input("When are you going? (optional)", key="go_date", min_value=dt.date.today(),
                             format="MM/DD/YYYY", on_change=mark_manual, args=("go_date",),
@@ -182,7 +191,10 @@ def show_card(i, p):
 
 
 clicked = st.button("Find my shows", type="primary")
-if not clicked:
+# What the picks were made from, so we can tell when the answers have changed since.
+asked = {"text": text.strip(), "who": who, "kids_ages": kids_ages, "mood": mood, "show_type": show_type, "first_show": first_show,
+         "max_price": max_price, "dealbreakers": list(dealbreakers), "go_date": go_date, "time_of_day": time_of_day, "seen": list(seen)}
+if not clicked and not st.session_state.get("last_picks"):
     # Before anyone asks: this week's best seller, the newest show and the best deal (no Claude call, no cost).
     picks = featured_picks(list(CATALOG.values()), load_featured(), TODAY, exclude=seen)
     if picks:
@@ -262,6 +274,19 @@ if clicked:
         seconds_to_first_picks=round(time.time() - st.session_state.started, 1) if first else None,
     )
 
+    st.session_state.last_picks = {"result": result, "asked": asked}
+
+# Keep the last picks on screen. If the answers changed since, say so; new picks come only from the button,
+# because each one is an AI call that costs money.
+if st.session_state.get("last_picks"):
+    result = st.session_state.last_picks["result"]
+    if st.session_state.last_picks["asked"] != asked:
+        st.warning("You changed your answers since these picks. Click **Find my shows** to update them.")
+        if not st.session_state.get("stale_sent"):
+            st.session_state.stale_sent = True
+            track(st.session_state.visitor, "picks_out_of_date")
+    else:
+        st.session_state.stale_sent = False
     if result["message"]:
         st.info(result["message"])
     for i, p in enumerate(result["picks"], 1):

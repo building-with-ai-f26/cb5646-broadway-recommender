@@ -11,9 +11,9 @@
 - **Install dependencies:** `pip install -U -r requirements.txt`
 - **Audit dependencies:** `pip install pip-audit` then `pip-audit -r requirements.txt` (no npm packages: the web app has no `package.json`). Fix high-severity findings by raising the minimum version in `requirements.txt`, then rerun the tests.
 - **Run locally:** `streamlit run streamlit_app.py` (needs `ANTHROPIC_API_KEY` in `.env`); web app: open `docs/app/index.html`
-- **Run deterministic tests:** `python test_recommender.py`, `node web/test_core.js` and `python tests/test_rate_limit_streamlit.py` (clicks Find 30 times with a fake Claude; costs nothing)
+- **Run deterministic tests:** `python test_recommender.py`, `node web/test_core.js`, `python tests/test_rate_limit_streamlit.py` (clicks Find 30 times with a fake Claude; costs nothing) and `python tests/test_picks_follow_changes_streamlit.py` (changes answers after picks with a fake Claude)
 - **Rebuild the web app after editing `data/shows.json` or `web/`:** `python web/build.py`. It also refreshes the Content Security Policy in both pages (`web/csp.py`). Rerun it after editing any `<script>` in `docs/index.html` too, or the edited script is blocked. Never use inline `onclick=`/`onsubmit=` handlers; add listeners in a script instead.
-- **Run model evals:** `[e.g., python tests/eval.py]`
+- **Run output-quality evals:** `python tests/eval.py` scores the web app's answers to a 10-input test set (`tests/eval_cases.json`: 5 normal, 3 messy, 2 adversarial) against the 4 rules for good output in the PRD and writes `tests/eval_results.md`. It's free. `python tests/eval.py --live` also scores Claude's Streamlit answers and costs about $0.02 per request, so it's on the Ask Me First list.
 
 ## 3. Non-Negotiable Engineering Rules
 1. **Plan before coding:** Before touching multiple files, propose a brief plan and wait for approval.
@@ -32,7 +32,7 @@ Follow these steps for every change:
 1. **Start fresh:** `git checkout main && git pull`, then create a branch (`git checkout -b short-name`). Never commit on `main`; branch protection rejects direct pushes anyway.
 2. **Make the change** in small, reviewable pieces (rule 3.2).
 3. **Rebuild:** if you touched `web/`, `data/shows.json` or any `<script>` in `docs/index.html`, run `python web/build.py`. It rebuilds the app and refreshes the security policy hashes in both pages.
-4. **Test everything:** `python test_recommender.py`, `node web/test_core.js` and `python tests/test_rate_limit_streamlit.py`. If `requirements.txt` changed, also run `pip-audit -r requirements.txt`. Don't continue with a failing test.
+4. **Test everything:** `python test_recommender.py`, `node web/test_core.js`, `python tests/test_rate_limit_streamlit.py` and `python tests/test_picks_follow_changes_streamlit.py`. If `requirements.txt` changed, also run `pip-audit -r requirements.txt`. Don't continue with a failing test.
 5. **Check the screen for UI changes:** look at the page at phone width (375 px) and at desktop width, and use every control you changed (see rule 6.3).
 6. **Commit and open a PR:** commit as Ciara Butler <ciaralb@umich.edu>, push the branch, and open a pull request that says what changed, why, how it was checked, and what's still open.
 7. **Ask before merging:** show me the PR and wait for me to say "merge" (section 5). Then squash-merge the PR.
@@ -62,7 +62,7 @@ Before doing anything on this list, stop. Say exactly what will happen and what 
 - Signing in or out of an account, or entering a password (I enter those myself).
 
 **Anything that costs money.**
-- Calling the Claude API with my real key: `python test_recommender.py --live`, `python app.py eval`, `python app.py` runs, or clicking "Find my shows" in Streamlit with my key. Use the fake-Claude tests instead.
+- Calling the Claude API with my real key: `python test_recommender.py --live`, `python tests/eval.py --live`, `python app.py eval`, `python app.py` runs, or clicking "Find my shows" in Streamlit with my key. Use the fake-Claude tests instead.
 - Deploying the Streamlit app publicly, raising the rate limits, or changing the $10 spend cap.
 - Signing up for or upgrading any paid plan or service (Anthropic, PostHog, GitHub, hosting, domains), or adding a new paid API.
 

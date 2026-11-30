@@ -309,8 +309,20 @@
     return { score, reasons };
   }
 
+  // Every "why" line ends with something only this show has (its tags and who it suits), so three picks
+  // never read as the same sentence.
   function whyText(show, reasons) {
     const picked = reasons.slice(0, 3);
+    const tags = (show.tags || []).slice(0, 2), suits = (show.good_for || []).slice(0, 1);
+    const own = tags.length ? `Known for: ${joinList(tags)}${suits.length ? `; suits ${suits[0]}` : ""}` :
+      suits.length ? `Suits ${joinList(show.good_for.slice(0, 2))}` : "";
+    // Keep what ties the pick to the person ("Matches your interest in…"); the generic who-line gives way.
+    if (own && !picked.some((r) => r.startsWith("Similar to"))) {
+      const generic = picked.findIndex((r) => /^(Good for|Works)/.test(r));
+      if (picked.length === 3 && generic >= 0) picked.splice(generic, 1);
+      if (picked.length === 3) picked.pop();
+      picked.push(own);
+    }
     if (!picked.length) return "Good for: " + (show.good_for || []).join(", ") + ".";
     return picked.join(". ") + ".";
   }
@@ -322,14 +334,32 @@
     return `Still in previews, opening ${label}.`;
   }
 
-  function cautionText(show) {
+  // Drop catalog-note sentences that are only history ("Opened Nov 16.") or name a date that has passed
+  // ("on sale only through Nov 22"), so the caution is a real, current trade-off.
+  const MONTHS3 = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  function currentNote(note, today) {
+    let dropped = false;
+    const kept = String(note || "").split(/(?<=\.)\s+/).filter((sent) => {
+      const old = /^opened\b/i.test(sent) || [...sent.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* (\d{1,2}),? (\d{4})/gi)]
+        .some((m) => `${m[3]}-${String(MONTHS3.indexOf(m[1].toLowerCase()) + 1).padStart(2, "0")}-${m[2].padStart(2, "0")}` < today);
+      if (old) dropped = true;
+      return !old;
+    });
+    return kept.filter((sent) => !(dropped && /^confirm dates/i.test(sent))).join(" ");
+  }
+
+  function cautionText(show, today) {
     const bits = [];
-    if (show.note) bits.push(show.note);
+    const note = currentNote(show.note, today || todayIso());
+    if (note && note !== "Very new.") bits.push(note);
     const prev = previewsNote(show);
     if (prev && !bits.some((b) => b.includes("preview"))) bits.push(prev);
     if (!bits.length) {
       if ((show.not_for || []).length) bits.push("Not ideal for " + joinList(show.not_for.slice(0, 2)) + ".");
       else if ((show.content_warnings || []).length) bits.push("Content notes: " + show.content_warnings.join(", ") + ".");
+      else if (show.runtime_min >= 150) bits.push(`Long night: runs ${runtimeText(show)}.`);
+      else if (show.intermission === false) bits.push(`No intermission (${runtimeText(show)}).`);
+      else if (show.price_high) bits.push(`Good seats can run up to $${show.price_high}.`);
     }
     return bits.join(" ") || "Check the official show page for details.";
   }
@@ -400,7 +430,7 @@
       add(dealShows[0], "deal", "Deal right now", `The best deal running right now. ${d.text}, through ${fmtShort(d.ends)}.`);
     }
     for (const s of shows) if (out.length < 3 && s.first_timer) add(s, "favorite", "Crowd favorite", "A crowd-pleaser that suits most first-timers.");
-    return out.map((f) => ({ ...makePick(f.show, f.why, cautionText(f.show), true), featured: f.kind, featured_label: f.label }));
+    return out.map((f) => ({ ...makePick(f.show, f.why, cautionText(f.show, today), true), featured: f.kind, featured_label: f.label }));
   }
 
   // ------------------------------------------------------------ the recommender
@@ -465,7 +495,7 @@
     let slice = ranked.map((r, i) => ({ ...r, rank: i + 1 })).slice(start, start + want);
     if (slice.length < want && eligible.length > want)
       slice = slice.concat(ranked.slice(0, want - slice.length).map((r, i) => ({ ...r, rank: i + 1 })));
-    const picks = slice.map((r) => ({ ...makePick(r.show, whyText(r.show, r.reasons), cautionText(r.show), true), rank: r.rank }));
+    const picks = slice.map((r) => ({ ...makePick(r.show, whyText(r.show, r.reasons), cautionText(r.show, input.today), true), rank: r.rank }));
     const message = addNearMisses(picks, shows, limits, eligible.length);
     picks.forEach((p, i) => { if (!p.rank) p.rank = i + 1; });
     withTimes(picks, shows, input);
@@ -564,7 +594,7 @@
   const INFER = {
     kids: /\b(kids?|children|child|sons?|daughters?|(?:my|our|the|two|three|four|\d) (?:little )?(?:boys|girls)(?!'? ?(?:night|trip|weekend))|grand(?:kids?|sons?|daughters?|children)|nieces?|nephews?|toddlers?|teens?|teenagers?|tweens?|\d{1,2}[- ]year[- ]olds?)\b/,
     family: /\b(family|mom|mum|mother|dad|father|parents|sisters?|brothers?|siblings?|cousins?|aunt|uncle|in-laws|grand(?:ma|pa|mother|father|parents))\b/,
-    date: /\b(date|dates|anniversary|wife|husband|partner|girlfriend|boyfriend|fianc[eé]e?|spouse|honeymoon|valentine'?s?|romantic (?:evening|night)|couple)\b/,
+    date: /\b(date|dates|anniversary|wife|husband|partner|girlfriend|boyfriend|bf|gf|bae|hubby|wifey|fianc[eé]e?|spouse|honeymoon|valentine'?s?|romantic (?:evening|night)|couple)\b/,
     friends: /\b(friends?|bff|besties?|best friend|buddies|pals|girls'? (?:night|trip|weekend)|guys'? (?:night|trip|weekend)|bachelorette|bachelor|coworkers?|co-workers?|colleagues|work (?:outing|team)|team outing|a group|our group|group of|roommates?|classmates?)\b/,
     solo: /\b(solo|alone|by myself|on my own|just me|myself|treating myself|table for one)\b/,
     laugh: /\b(laugh|laughs|laughing|funny|comedy|comedic|comedies|hilarious|silly|lighthearted|light-hearted|feel-?good|humou?r|witty|campy|fun night)\b/,
@@ -578,14 +608,15 @@
 
   function findMoney(lower) {
     // "$150", "150 dollars", "$150-200" (takes the top), "under 120", "budget 200", "max 150", "150 max", "150 per ticket".
-    const range = /\$\s?(\d{2,4})\s*(?:-|to|–)\s*\$?\s?(\d{2,4})/.exec(lower);
+    const range = /\$\s?(\d{1,4})\s*(?:-|to|–)\s*\$?\s?(\d{1,4})/.exec(lower);
     if (range) return Number(range[2]);
-    const m = /\$\s?(\d{2,4})|(\d{2,4})\s?(?:dollars|bucks|usd)\b/.exec(lower) ||
+    // "$-50" and other negative amounts are ignored rather than read as 50.
+    const m = /\$\s?(\d{1,4})|(?<![-\d])(\d{1,4})\s?(?:dollars|bucks|usd)\b|\b(?:usd|us\$)\s?(\d{1,4})\b/.exec(lower) ||
       /\b(?:under|below|max(?:imum)?|budget(?: is| of)?|up to|less than|no more than|around|about|at most|cap(?:ped)? at|spend(?:ing)?|tops)\s*:?\s*(?:of\s*)?(\d{2,4})\b/.exec(lower) ||
       /\b(\d{2,4})\s*(?:max|maximum|or less|tops|per ticket|a ticket|each|a person|per person|pp)\b/.exec(lower);
     if (!m) return undefined;
-    const n = Number(m[1] || m[2]);
-    return n >= 20 && n <= 2000 ? n : undefined;
+    const n = Number(m[1] || m[2] || m[3]);
+    return n >= 1 && n <= 2000 ? n : undefined;
   }
 
   const MONTH_RE = "(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?";
@@ -624,7 +655,8 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
 
-  function inferAnswers(text, today) {
+  // Read the answers from one stretch of text (see inferAnswers for how later sentences win).
+  function inferOnce(text, today) {
     const lower = String(text || "").toLowerCase();
     const out = {};
     const said = (re) => { const m = re.exec(lower); return m && !negativeBefore(lower, m.index) ? m : null; };
@@ -644,12 +676,12 @@
 
     // Price per ticket.
     const money = findMoney(lower);
-    if (money !== undefined) out.budget = Math.max(40, Math.min(400, money));
+    if (money !== undefined) out.budget = Math.min(400, money);
     else if (INFER.anyPrice.test(lower)) out.budget = null;
     else if (said(INFER.cheap)) out.budget = 75;
 
     // Musical or play. "Not a musical" / "no singing" means a play.
-    const musical = /\bmusicals?\b/.exec(lower), play = /\b(?:straight |non-musical )?plays?\b(?! along)/.exec(lower);
+    const musical = /\b(?:musicals?|musicl|muscials?|musicale?s?|muscal)\b/.exec(lower), play = /\b(?:straight |non-musical )?plays?\b(?! along)/.exec(lower);
     const wantMusical = musical && !negativeBefore(lower, musical.index), wantPlay = play && !negativeBefore(lower, play.index);
     const noSinging = /\b(no singing|without singing|hate singing|don'?t want singing|not a musical|no musicals?|non-musical)\b/.test(lower);
     if (noSinging || (wantPlay && !wantMusical)) out.showType = "play";
@@ -660,9 +692,9 @@
     // Youngest child's age ("youngest is 6", "my 8-year-old", "kids 6 and 10", "2 kids (8 and 12)", "ages 7, 9").
     if (out.who === "kids") {
       const ages = [];
-      for (const m of lower.matchAll(/\b(\d{1,2})[- ](?:year[- ]old|yo|yr[- ]old)s?\b/g)) ages.push(Number(m[1]));
-      for (const m of lower.matchAll(/\b(?:youngest|kids?|children|sons?|daughters?|ages?|aged|boys|girls)\b[^.\d$]{0,14}(\d{1,2})((?:\s*(?:,|and|&)\s*\d{1,2})*)/g))
-        for (const n of (m[1] + m[2]).match(/\d{1,2}/g)) ages.push(Number(n));
+      for (const m of lower.matchAll(/(?<![-\d])(\d{1,2})[- ](?:year[- ]old|yo|yr[- ]old)s?\b/g)) ages.push(Number(m[1]));
+      for (const m of lower.matchAll(/\b(?:youngest|kids?|children|sons?|daughters?|ages?|aged|boys|girls)\b[^.\d$-]{0,14}(\d{1,2})((?:\s*(?:,|and|&)\s*-?\d{1,2})*)/g))
+        for (const n of (m[1] + m[2]).match(/-?\d{1,2}/g)) ages.push(Number(n));
       const kids = ages.filter((a) => a >= 1 && a <= 17);
       if (kids.length) out.age = Math.min(...kids);
     }
@@ -679,10 +711,57 @@
     return out;
   }
 
+  // Sentences, with where each one starts and ends. "$12.50" and "a.m." are not sentence breaks.
+  function sentenceSpans(text) {
+    const spans = [], re = /[.!?;]+(?=\s|$)|\n+/g;
+    let start = 0, m;
+    while ((m = re.exec(text))) { spans.push([start, m.index + m[0].length]); start = m.index + m[0].length; }
+    if (start < text.length) spans.push([start, text.length]);
+    return spans.filter(([a, b]) => text.slice(a, b).trim());
+  }
+  const CORRECTION = /\b(actually|instead|scratch that|change of plans?|on second thought|correction|now it'?s|turns out)\b/i;
+
+  // Read the answers from a description. When a later sentence says something different
+  // ("...make us cry. Actually we'd rather laugh."), the later sentence wins, so people can add to
+  // or correct what they wrote. Kids still win over other company unless a later sentence corrects it.
+  function inferAnswers(text, today) {
+    text = String(text || "");
+    const out = inferOnce(text, today);
+    const parts = sentenceSpans(text).map(([a, b]) => text.slice(a, b));
+    if (parts.length < 2) return out;
+    for (const part of parts) {
+      const got = inferOnce(part, today);
+      for (const k of ["mood", "showType", "budget"]) if (k in got) out[k] = got[k];
+      if ("who" in got && (out.who !== "kids" || got.who === "kids" || CORRECTION.test(part))) out.who = got.who;
+      if ("date" in got) { out.date = got.date; if ("timeOfDay" in got) out.timeOfDay = got.timeOfDay; else delete out.timeOfDay; }
+    }
+    if (out.who !== "kids") delete out.age;
+    return out;
+  }
+
+  // What newly typed text says, compared with the text as it was before. Returns only the answers whose
+  // value changed in the sentences that were edited, so fixing a typo does not undo an answer someone picked.
+  function inferChange(before, after, today) {
+    before = String(before || ""); after = String(after || "");
+    if (before === after) return {};
+    let p = 0; while (p < before.length && p < after.length && before[p] === after[p]) p++;
+    let s = 0; while (s < before.length - p && s < after.length - p && before[before.length - 1 - s] === after[after.length - 1 - s]) s++;
+    const around = (text, from, to) => {
+      const spans = sentenceSpans(text);
+      const a = spans.filter(([x, y]) => y > from).map(([x]) => x)[0] ?? from;
+      const b = spans.filter(([x]) => x < to).map(([, y]) => y).pop() ?? to;
+      return text.slice(Math.min(a, from), Math.max(b, to));
+    };
+    const was = inferAnswers(around(before, p, before.length - s), today), now = inferAnswers(around(after, p, after.length - s), today);
+    const out = {};
+    for (const k of Object.keys(now)) if (JSON.stringify(now[k]) !== JSON.stringify(was[k])) out[k] = now[k];
+    return out;
+  }
+
   return {
-    DEALBREAKERS, LONG_RUNTIME_MIN, SHOW_TYPES, inferAnswers, openShows, available,
+    DEALBREAKERS, LONG_RUNTIME_MIN, SHOW_TYPES, inferAnswers, inferChange, openShows, available,
     timesOn, fmtDay, fmtTime, addDays, weekdayOf, isHolidayWeek, todayIso, DAY_NAMES, minAge, parseAges, violations, closeness, priceText,
-    analyzeText, scoreShow, recommendLocal, recommendWithAI, buildAiPrompt, prepare, parseJson, runtimeText, previewsNote,
+    analyzeText, scoreShow, cautionText, recommendLocal, recommendWithAI, buildAiPrompt, prepare, parseJson, runtimeText, previewsNote,
     activeDeals, featuredPicks,
   };
 });

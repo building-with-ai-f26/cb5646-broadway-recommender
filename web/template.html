@@ -348,7 +348,7 @@ button.line:hover { background: var(--accent-soft); }
         <div class="slider">
           <label for="budgetRange">Or set an exact maximum</label>
           <div class="slider-row">
-            <input type="range" id="budgetRange" min="40" max="400" step="5" value="150" aria-describedby="budgetOut">
+            <input type="range" id="budgetRange" min="10" max="400" step="5" value="150" aria-describedby="budgetOut">
             <output id="budgetOut" for="budgetRange">Not set</output>
           </div>
         </div>
@@ -507,7 +507,7 @@ const POSTHOG = /*__POSTHOG__*/null;
 
   // who, mood, type and budget start unset (undefined) because they are required; budget null means "any price".
   // `auto` lists answers filled in from the description; `autoRules` the rule-outs filled in that way.
-  const fresh = () => ({ who: undefined, mood: undefined, type: undefined, budget: undefined, age: null, first: "", rules: [], date: "", tod: "", text: "", auto: new Set(), autoRules: [] });
+  const fresh = () => ({ who: undefined, mood: undefined, type: undefined, budget: undefined, age: null, first: "", rules: [], date: "", tod: "", text: "", auto: new Set(), autoRules: [], pickedAt: {} });
   // Each example is a description; picking one fills the text box and the questions are read from it.
   const PRESETS = [
     ["Date night, $150 max", "Date night with my partner. Something romantic that might make us cry, a musical, $150 max per ticket."],
@@ -559,12 +559,17 @@ const POSTHOG = /*__POSTHOG__*/null;
     $("quick").append(b);
   });
 
-  // Fill the questions from the description. Answers the person picked themselves are never overwritten;
-  // answers filled in earlier from the text are updated or cleared as the text changes.
+  // Fill the questions from the description. Answers filled in from the text follow the text, and a later
+  // sentence wins over an earlier one. An answer the person picked themselves stays until they type
+  // something new that says otherwise ("actually my mom is coming"); then the newer words win.
   const FILLABLE = [["who", "who"], ["mood", "mood"], ["type", "showType"], ["budget", "budget"], ["age", "age"], ["first", "first"], ["date", "date"], ["tod", "timeOfDay"]];
   function applyInference() {
     const got = R.inferAnswers(state.text), blank = fresh(), filled = [];
     for (const [k, from] of FILLABLE) {
+      if (k in state.pickedAt && state[k] !== blank[k] && !state.auto.has(k)) {
+        const said = R.inferChange(state.pickedAt[k], state.text);
+        if (from in said && from in got) { delete state.pickedAt[k]; state.auto.add(k); }
+      }
       if (from in got && (state[k] === blank[k] || state.auto.has(k))) {
         if (state[k] !== got[from]) filled.push(k);
         state[k] = got[from]; state.auto.add(k);
@@ -1209,7 +1214,7 @@ const POSTHOG = /*__POSTHOG__*/null;
     else if (t.name === "when") track("question_answered", { question: "date", value: t.value === "any" ? "any" : t.value === TODAY ? "tonight" : "quick", days_ahead: t.value === "any" ? null : daysAhead(t.value) });
     else track("question_answered", { question: t.name, value: t.name === "budget" && t.value !== "any" ? Number(t.value) : t.value });
     if (t.name === "rules") state.autoRules = [];
-    else state.auto.delete({ when: "date" }[t.name] || t.name);
+    else { const k = { when: "date" }[t.name] || t.name; state.auto.delete(k); state.pickedAt[k] = state.text; }
     if (t.name === "who") { state.who = t.value; $("ageWrap").hidden = state.who !== "kids"; if (state.who !== "kids") { state.age = null; $("ageOut").textContent = ageText(); } }
     else if (t.name === "mood") state.mood = t.value;
     else if (t.name === "type") state.type = t.value;
@@ -1224,14 +1229,14 @@ const POSTHOG = /*__POSTHOG__*/null;
     update();
   });
   $("text").addEventListener("input", () => { touch(); state.text = $("text").value; clearTimeout(typing); typing = setTimeout(() => { applyInference(); syncControls(); update(); }, 450); });
-  $("ageUp").addEventListener("click", () => { state.auto.delete("age"); state.age = state.age === null ? 6 : Math.min(17, state.age + 1); $("ageOut").textContent = ageText(); update(); });
-  $("ageDown").addEventListener("click", () => { state.auto.delete("age"); state.age = state.age === null || state.age <= 1 ? null : state.age - 1; $("ageOut").textContent = ageText(); update(); });
+  $("ageUp").addEventListener("click", () => { state.auto.delete("age"); state.pickedAt.age = state.text; state.age = state.age === null ? 6 : Math.min(17, state.age + 1); $("ageOut").textContent = ageText(); update(); });
+  $("ageDown").addEventListener("click", () => { state.auto.delete("age"); state.pickedAt.age = state.text; state.age = state.age === null || state.age <= 1 ? null : state.age - 1; $("ageOut").textContent = ageText(); update(); });
   $("reset").addEventListener("click", () => { track("start_over_clicked"); state = fresh(); skipped = []; syncControls(); update(); });
   function daysAhead(iso) { return Math.round((Date.parse(iso) - Date.parse(TODAY)) / 86400000); }
   $("dateIn").addEventListener("change", (e) => {
     e.stopPropagation(); touch();
     const v = $("dateIn").value;
-    state.auto.delete("date");
+    state.auto.delete("date"); state.pickedAt.date = state.text;
     state.date = v && v >= TODAY ? v : "";
     if (!state.date) state.tod = "";
     track("question_answered", { question: "date", value: state.date ? "picked" : "any", days_ahead: state.date ? daysAhead(state.date) : null });
@@ -1240,7 +1245,7 @@ const POSTHOG = /*__POSTHOG__*/null;
   $("budgetRange").addEventListener("change", () => track("price_slider_used", { max_price: Number($("budgetRange").value) }));
   $("budgetRange").addEventListener("input", () => {
     touch();
-    state.auto.delete("budget"); state.budget = Number($("budgetRange").value); $("budgetOut").textContent = budgetText();
+    state.auto.delete("budget"); state.pickedAt.budget = state.text; state.budget = Number($("budgetRange").value); $("budgetOut").textContent = budgetText();
     setRadio("budget", String(state.budget)); update();
   });
   $("more").addEventListener("click", () => { track("different_picks_clicked"); offset = (offset + 3) % (lastResult.eligibleCount || 3); update(true); $("picksTop").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); });
