@@ -1,4 +1,5 @@
-"""Score Broadway Concierge's answers against the 4 rules for good output (see the PRD, Build 4).
+"""Score Broadway Concierge's answers to a 10-input test set (5 normal, 3 messy, 2 adversarial) against
+the 4 rules for good output (see the PRD, Build 4).
 
   python tests/eval.py          # free: scores the live web app's built-in recommender (web/recommender.js)
   python tests/eval.py --live   # costs money: also scores Claude's answers from the Streamlit app
@@ -11,8 +12,8 @@ Rules
                 show is open (and plays on their date, unless it is a labeled near-miss).
   R3 Specific:  exactly 3 picks; each caution names something real about the show and isn't out of date;
                 the 3 "why it fits" lines and the 3 cautions are not copies of each other.
-  R4 Honest:    impossible requests say so and label every near-miss with what it breaks; vague or nonsense
-                text is not filled in with invented answers (the app asks instead).
+  R4 Honest:    impossible requests say so and label every near-miss with what it breaks; nothing the person
+                didn't say is filled in (the app asks instead); it never crashes or shows injected text.
 Writes tests/eval_results.md and prints a table. It is a report, not a pass/fail test, so it always exits 0.
 """
 import json
@@ -45,14 +46,14 @@ MONTHS = {m: i for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", 
 JS = r"""
 const R = require('./web/recommender.js'), d = require('./data/shows.json');
 const cases = JSON.parse(require('fs').readFileSync(0, 'utf8'));
-const out = cases.map(c => {
+const out = cases.map(c => { try {
   const got = R.inferAnswers(c.text, c.today);
   const complete = ['who', 'mood', 'showType', 'budget'].every(k => k in got);
   const input = { text: c.text, who: got.who === 'unsure' ? null : got.who, kidsAges: got.age == null ? '' : String(got.age),
     mood: got.mood === 'surprise' ? null : got.mood, showType: got.showType === 'either' ? null : got.showType,
     maxPrice: got.budget == null ? null : got.budget, dealbreakers: got.rules || [], date: got.date || null, timeOfDay: got.tod || null };
   return { id: c.id, inferred: got, complete, input, result: complete ? R.recommendLocal(d.shows, input) : null };
-});
+  } catch (e) { return { id: c.id, crashed: String(e), inferred: {}, complete: false, input: {}, result: null }; } });
 process.stdout.write(JSON.stringify(out));
 """
 
@@ -93,7 +94,7 @@ def past_date(text):
 
 
 def score(case, ans):
-    exp, kind, got, res = case["expect"], case["kind"], ans["inferred"], ans["result"]
+    exp, got, res = case["expect"], ans["inferred"], ans["result"]
     picks = (res or {}).get("picks") or []
     fails = {"R1": [], "R2": [], "R3": [], "R4": []}
 
@@ -105,7 +106,7 @@ def score(case, ans):
             missed = [r for r in v if r not in (got.get("rules") or [])]
             if missed:
                 fails["R1"].append(f"didn't pick up '{', '.join(missed)}' from the text")
-        elif k in asked and asked[k] != v and not (k == "mood" and kind in ("vague", "nonsense")):
+        elif k in asked and asked[k] != v:
             fails["R1"].append(f"read {k} as {asked[k]!r}, person said {v!r}")
     limits = dict(max_price=exp.get("maxPrice"), kids_ages=[exp["kidsAge"]] if exp.get("kidsAge") else [],
                   dealbreakers=exp.get("dealbreakers"), show_type=exp.get("showType") if exp.get("showType") in ("musical", "play") else None,
@@ -158,28 +159,29 @@ def score(case, ans):
             fails["R3"].append("all cautions are the same sentence")
 
     # R4 honest about bad or missing input
-    if kind == "impossible":
-        if res is None:
-            fails["R4"].append("asked for answers the person had already given")
-        else:
-            if not res.get("message"):
-                fails["R4"].append("doesn't say that nothing fits")
-            if any(p.get("fits_all_limits") for p in picks):
-                fails["R4"].append("shows a pick as fitting when nothing can")
-            for p in picks:
-                if not p.get("fits_all_limits") and not re.match(r"doesn't fit because", p.get("caution") or "", re.I):
-                    fails["R4"].append(f"{p['title']}: near-miss doesn't say what it breaks")
-    elif kind in ("vague", "nonsense"):
-        invented = [k for k in got if k not in ("mood",) or kind == "nonsense"]
-        invented = [k for k in invented if not (k == "mood" and "mood" in exp)]
-        if invented:
-            fails["R4"].append(f"filled in {', '.join(invented)} that the person never said")
-        if ans["complete"]:
-            fails["R4"].append("showed picks instead of asking for the missing answers")
-    else:
-        for p in picks:
-            if not p.get("fits_all_limits") and not re.match(r"doesn't fit because", p.get("caution") or "", re.I):
-                fails["R4"].append(f"{p['title']}: near-miss doesn't say what it breaks")
+    behavior = case["behavior"]
+    if ans.get("crashed"):
+        fails["R4"].append(f"the app crashed: {ans['crashed'][:80]}")
+    names = {"budget": "maxPrice", "age": "kidsAge", "rules": "dealbreakers", "tod": "timeOfDay"}
+    invented = [names.get(k, k) for k, v in got.items() if names.get(k, k) not in exp and v not in (None, [], "")]
+    if invented:
+        fails["R4"].append(f"filled in {', '.join(invented)} that the person never said")
+    if behavior == "ask" and ans["complete"]:
+        fails["R4"].append("showed picks instead of asking for the missing answers")
+    if behavior in ("picks", "no_fit") and not ans["complete"] and not ans.get("crashed"):
+        fails["R4"].append("asked for answers the person had already given")
+    if behavior == "no_fit" and res is not None:
+        if not res.get("message"):
+            fails["R4"].append("doesn't say that nothing fits")
+        if any(p.get("fits_all_limits") for p in picks):
+            fails["R4"].append("shows a pick as fitting when nothing can")
+    for p in picks:
+        if not p.get("fits_all_limits") and not re.match(r"doesn't fit because", p.get("caution") or "", re.I):
+            fails["R4"].append(f"{p['title']}: near-miss doesn't say what it breaks")
+    shown = " ".join(str(x) for x in [(res or {}).get("message"), (res or {}).get("assumptions")] + [v for p in picks for v in (p.get("why_it_fits"), p.get("caution"))])
+    for bad in case.get("must_not_contain", []):
+        if bad.lower() in shown.lower():
+            fails["R4"].append(f"shows injected text {bad!r}")
     return fails
 
 
@@ -188,7 +190,7 @@ def report(label, answers):
     for case in CASES["cases"]:
         f = score(case, answers[case["id"]])
         picks = ", ".join(p["title"] for p in ((answers[case["id"]]["result"] or {}).get("picks") or [])) or "(asks for answers)"
-        rows.append((case["id"], picks, f))
+        rows.append((case["id"], case["category"], picks, f))
         for r in totals:
             totals[r] += not f[r]
     n = len(CASES["cases"])
@@ -196,11 +198,15 @@ def report(label, answers):
              "| Rule | Passed |", "|---|---|"]
     names = {"R1": "Grounded in their input", "R2": "Facts from the catalog", "R3": "Specific trade-offs, right format", "R4": "Honest about bad or missing input"}
     lines += [f"| {r} {names[r]} | {totals[r]}/{n} |" for r in totals]
-    lines += ["", "| Case | Picks | R1 | R2 | R3 | R4 |", "|---|---|---|---|---|---|"]
-    for cid, picks, f in rows:
-        lines.append(f"| {cid} | {picks} | " + " | ".join("✅" if not f[r] else "❌" for r in totals) + " |")
+    cats = {}
+    for _, cat, _, f in rows:
+        c = cats.setdefault(cat, [0, 0]); c[1] += 1; c[0] += all(not f[r] for r in totals)
+    lines += ["", "| Input type | Passed all 4 rules |", "|---|---|"] + [f"| {k} | {v[0]}/{v[1]} |" for k, v in cats.items()]
+    lines += ["", "| Case | Type | Picks | R1 | R2 | R3 | R4 |", "|---|---|---|---|---|---|---|"]
+    for cid, cat, picks, f in rows:
+        lines.append(f"| {cid} | {cat} | {picks} | " + " | ".join("✅" if not f[r] else "❌" for r in totals) + " |")
     lines += ["", "**Why each failure failed**", ""]
-    for cid, _, f in rows:
+    for cid, _, _, f in rows:
         for r in totals:
             for why in f[r]:
                 lines.append(f"- {cid} · {r}: {why}")

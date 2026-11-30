@@ -13,7 +13,7 @@
 - **Run locally:** `streamlit run streamlit_app.py` (needs `ANTHROPIC_API_KEY` in `.env`); web app: open `docs/app/index.html`
 - **Run deterministic tests:** `python test_recommender.py`, `node web/test_core.js` and `python tests/test_rate_limit_streamlit.py` (clicks Find 30 times with a fake Claude; costs nothing)
 - **Rebuild the web app after editing `data/shows.json` or `web/`:** `python web/build.py`. It also refreshes the Content Security Policy in both pages (`web/csp.py`). Rerun it after editing any `<script>` in `docs/index.html` too, or the edited script is blocked. Never use inline `onclick=`/`onsubmit=` handlers; add listeners in a script instead.
-- **Run output-quality evals:** `python tests/eval.py` scores the web app's answers to 10 sample requests (`tests/eval_cases.json`) against the 4 rules for good output in the PRD and writes `tests/eval_results.md`. It's free. `python tests/eval.py --live` also scores Claude's Streamlit answers and costs about $0.02 per request, so it's on the Ask Me First list.
+- **Run output-quality evals:** `python tests/eval.py` scores the web app's answers to a 10-input test set (`tests/eval_cases.json`: 5 normal, 3 messy, 2 adversarial) against the 4 rules for good output in the PRD and writes `tests/eval_results.md`. It's free. `python tests/eval.py --live` also scores Claude's Streamlit answers and costs about $0.02 per request, so it's on the Ask Me First list.
 
 ## 3. Non-Negotiable Engineering Rules
 1. **Plan before coding:** Before touching multiple files, propose a brief plan and wait for approval.
