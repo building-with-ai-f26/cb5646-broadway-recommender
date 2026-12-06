@@ -396,7 +396,7 @@ Secondary feature (built in the command-line prototype, not yet in the web app):
         </div>
         <div class="stat-box">
           <div class="stat-label">User Evidence (Analytics, Nov 13 to Dec 6)</div>
-          <div class="stat-value">PostHog screenshot below (Dec 6): events from this page, the live web app and the Claude-powered Streamlit app, side by side. Last 30 days: this page 45 pageviews and 5 "Try it" clicks; web app 109 pageviews, 171 answers and 151 sets of picks; Streamlit 7 opens and 4 sets of Claude picks. Earlier snapshot, Nov 13 to 20: 50 pageviews, 67 answers, 58 sets of picks (2 from Streamlit), 19 forms filled from a description, 6 "different picks" clicks, 1 copy, across 14 anonymous visitor IDs. As far as I know these are my own tests on different browsers and devices; no outside users are confirmed yet, so this is not user evidence. Next: share the link with Anne and a few theatergoers and watch whether they reach three picks and click through to an official site.</div>
+          <div class="stat-value">PostHog screenshots below (Dec 6): events from this page, the live web app and the Claude-powered Streamlit app, then the 14-day overview, top pages and events, and country, device and retention. Last 30 days: this page 45 pageviews and 5 "Try it" clicks; web app 109 pageviews, 171 answers and 151 sets of picks; Streamlit 7 opens and 4 sets of Claude picks. Earlier snapshot, Nov 13 to 20: 50 pageviews, 67 answers, 58 sets of picks (2 from Streamlit), 19 forms filled from a description, 6 "different picks" clicks, 1 copy, across 14 anonymous visitor IDs. As far as I know these are my own tests on different browsers and devices; no outside users are confirmed yet, so this is not user evidence. Next: share the link with Anne and a few theatergoers and watch whether they reach three picks and click through to an official site.</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Sponsor Call (Week 6)</div>
@@ -406,6 +406,18 @@ Secondary feature (built in the command-line prototype, not yet in the web app):
       <figure style="margin: 16px 0 8px;">
         <img src="posthog-events.png" alt="PostHog SQL view on Dec 6, 2026: events from the last 30 days grouped by where they were sent from. Product page: $pageview 45, $pageleave 35, $autocapture 20, clicked_try_product 5. Streamlit app (Claude, Python): app_opened 7, picks_shown 4, find_clicked_empty 3, answers_prefilled 3, featured_shown 2. Web app (live): $autocapture 846, question_answered 171, picks_shown 151, $pageview 109, $pageleave 87; 35 rows in all, last seen Dec 6" style="max-width:100%; border:1px solid #e5e7eb; border-radius:8px;" />
         <figcaption style="font-size:.88em; color:#5b5b66; margin-top:6px;">PostHog, Dec 6: one query over the last 30 days, grouping every event by where it came from (Product page, Streamlit app with Claude, live web app), with counts and first and last seen. The Streamlit rows come from the Python SDK on my laptop; the others from the pages' browser SDK. Mostly my own testing so far.</figcaption>
+      </figure>
+      <figure style="margin: 16px 0 8px;">
+        <img src="posthog-overview.png" alt="PostHog Product Analytics Overview, last 14 days to Dec 6, 2026, compared with the previous period: 11 active users (vs. 10), 34 sessions (vs. 21), 10 first-time users (vs. 10), session duration 15m 21s (vs. 10m 15s), average daily active users 1.4 (vs. 1); daily active users chart from Nov 22 to Dec 6, peaking at 3 on Nov 24 and Nov 30 to Dec 1" style="max-width:100%; border:1px solid #e5e7eb; border-radius:8px;" />
+        <figcaption style="font-size:.88em; color:#5b5b66; margin-top:6px;">PostHog Product Analytics overview, last 14 days (Dec 6): 11 active users, 34 sessions, 10 first-time users, 15m 21s average session, up from the previous 14 days.</figcaption>
+      </figure>
+      <figure style="margin: 16px 0 8px;">
+          <img src="posthog-top-pages-events.png" alt="PostHog What people do: top pages are the web app and this product page, about 72 and 36 views; top events are $autocapture (about 650), $web_vitals (about 210), question_answered, $pageview, picks_shown and $pageleave (about 90 to 110 each)" style="max-width:100%; border:1px solid #e5e7eb; border-radius:8px;" />
+          <figcaption style="font-size:.88em; color:#5b5b66; margin-top:6px;">Top pages and events: the web app gets about twice the views of this page; after clicks, the most common events are answering questions and seeing picks.</figcaption>
+      </figure>
+      <figure style="margin: 16px 0 8px;">
+          <img src="posthog-country-device-retention.png" alt="PostHog: active users by country, all in the United States; 34 sessions by device, about three quarters desktop and one quarter mobile; new user retention for the Nov 22 to Nov 28 cohort of 3: 100% in week 0, 0% in weeks 1 and 2" style="max-width:100%; border:1px solid #e5e7eb; border-radius:8px;" />
+          <figcaption style="font-size:.88em; color:#5b5b66; margin-top:6px;">Where and how: all visits from the US, about a quarter on phones. Retention is 0% after week 0 for the 3 first-time visitors of Nov 22–28, expected for a tool used once per night out, and a reason to find outside users.</figcaption>
       </figure>
 
       <h3>5. Hosting, Data &amp; Security (PRD v3, updated v4.3)</h3>
