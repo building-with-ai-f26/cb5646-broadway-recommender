@@ -395,14 +395,18 @@ Secondary feature (built in the command-line prototype, not yet in the web app):
           <div class="stat-value">Hard $10/month spend cap on my Claude Console account (set Nov 21), so the API can never cost more than $10 in a month. The Streamlit app also allows 10 Claude requests per visitor per 10 minutes and 60 per hour for everyone. The web app calls no paid API.</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">User Evidence (Analytics, Nov 13 to 20)</div>
-          <div class="stat-value">PostHog confirmed working on this page, the web app and (since Nov 20) the Streamlit app. Nov 13 to 20: 50 pageviews, 67 answers, 58 sets of picks (2 from Streamlit), 19 forms filled from a description, 6 "different picks" clicks, 1 copy, across 14 anonymous visitor IDs. As far as I know these are my own tests on different browsers and devices; no outside users are confirmed yet, so this is not user evidence. Next: share the link with Anne and a few theatergoers and watch whether they reach three picks and click through to an official site.</div>
+          <div class="stat-label">User Evidence (Analytics, Nov 13 to Dec 6)</div>
+          <div class="stat-value">PostHog screenshot below (Dec 6): events from this page, the live web app and the Claude-powered Streamlit app, side by side. Last 30 days: this page 45 pageviews and 5 "Try it" clicks; web app 109 pageviews, 171 answers and 151 sets of picks; Streamlit 7 opens and 4 sets of Claude picks. Earlier snapshot, Nov 13 to 20: 50 pageviews, 67 answers, 58 sets of picks (2 from Streamlit), 19 forms filled from a description, 6 "different picks" clicks, 1 copy, across 14 anonymous visitor IDs. As far as I know these are my own tests on different browsers and devices; no outside users are confirmed yet, so this is not user evidence. Next: share the link with Anne and a few theatergoers and watch whether they reach three picks and click through to an official site.</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Sponsor Call (Week 6)</div>
           <div class="stat-value">TBD</div>
         </div>
       </div>
+      <figure style="margin: 16px 0 8px;">
+        <img src="posthog-events.png" alt="PostHog SQL view on Dec 6, 2026: events from the last 30 days grouped by where they were sent from. Product page: $pageview 45, $pageleave 35, $autocapture 20, clicked_try_product 5. Streamlit app (Claude, Python): app_opened 7, picks_shown 4, find_clicked_empty 3, answers_prefilled 3, featured_shown 2. Web app (live): $autocapture 846, question_answered 171, picks_shown 151, $pageview 109, $pageleave 87; 35 rows in all, last seen Dec 6" style="max-width:100%; border:1px solid #e5e7eb; border-radius:8px;" />
+        <figcaption style="font-size:.88em; color:#5b5b66; margin-top:6px;">PostHog, Dec 6: one query over the last 30 days, grouping every event by where it came from (Product page, Streamlit app with Claude, live web app), with counts and first and last seen. The Streamlit rows come from the Python SDK on my laptop; the others from the pages' browser SDK. Mostly my own testing so far.</figcaption>
+      </figure>
 
       <h3>5. Hosting, Data &amp; Security (PRD v3, updated v4.3)</h3>
       <p><strong>Hosting choice: GitHub Pages for everything public; the Claude app stays on my laptop.</strong></p>
