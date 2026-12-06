@@ -384,7 +384,7 @@ const sloppyAi = async () =>
     const plain = R.recommendLocal(SHOWS, { ...base, exclude: ["Hamilton"] }).picks.map((p) => p.title);
     const liked = R.recommendLocal(SHOWS, { ...base, exclude: ["Hamilton"], liked: ["Hamilton"] });
     assert.notDeepStrictEqual(liked.picks.map((p) => p.title), plain);
-    assert.ok(liked.picks.some((p) => /, like Hamilton\./.test(p.why_it_fits) && !/you liked/.test(p.why_it_fits)));
+    assert.ok(liked.picks.some((p) => /Suggested because you liked Hamilton: both (are|feature) /.test(p.why_it_fits)));
     const top = R.recommendLocal(SHOWS, base).picks[0].title;
     const down = R.recommendLocal(SHOWS, { ...base, exclude: [top], disliked: [top] }).picks.map((p) => p.title);
     assert.ok(!down.includes(top));
@@ -411,13 +411,36 @@ const sloppyAi = async () =>
       for (const p of picks) {
         assert.ok(p.why_it_fits.length <= 170, `why too long: ${p.why_it_fits}`);
         assert.ok(p.caution.length <= 170 && p.caution.split(/(?<=\.)\s+/).length <= 2, `heads-up too long: ${p.caution}`);
-        assert.ok(!/because you|which you liked/.test(p.why_it_fits), p.why_it_fits);
+        assert.ok(!/which you liked/.test(p.why_it_fits), p.why_it_fits);
       }
       const heads = picks.map((p) => p.caution.split(/(?<=\.)\s+/)[0]);
       assert.strictEqual(new Set(heads).size, heads.length, heads.join(" | "));
     }
     const kid = R.recommendLocal(SHOWS, { ...base, ...cases[0] }).picks[0];
     assert.ok(/6-year-old/.test(kid.caution), kid.caution);
+  });
+
+  check("heads-up never says the same thing twice (no closing date next to a 'limited run through' note)", () => {
+    const dates = (t) => (t.match(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}\b/g) || []).map((d) => d.slice(0, 3) + d.replace(/\D/g, ""));
+    const inputs = [{ who: "friends" }, { who: "kids", kidsAges: "7" }, { who: "date", date: "2026-12-19", timeOfDay: "evening" }, { who: "solo", maxPrice: 80 }];
+    for (const show of SHOWS) for (const input of inputs) {
+      const parts = R.personalCaution(show, { dealbreakers: [], ...input }, { dislikes: [] }, "2026-12-06").split(/(?<=\.)\s+(?=[A-Z])/);
+      if (parts.length < 2) continue;
+      const [a, b] = parts, shared = dates(a).filter((d) => dates(b).includes(d));
+      assert.ok(!shared.length, `${show.title}: ${a} | ${b}`);
+      assert.ok(!(/clos|through|limited run/i.test(a) && /clos|through|limited run/i.test(b)), `${show.title}: ${a} | ${b}`);
+      assert.ok(!/^confirm dates/i.test(b), `${show.title}: ${b}`);
+    }
+    const wonderful = BY_TITLE["It's a Wonderful Life: A Live Radio Play"];
+    assert.strictEqual(R.personalCaution(wonderful, { who: "friends", dealbreakers: [] }, { dislikes: [] }, "2026-12-06"), "Closes Sun, Jan 3: book soon. Includes carols and live sound effects.");
+  });
+
+  check("a show they liked: description first, then 'Suggested because you liked X: both are ...'; no comparisons in the heads-up", () => {
+    const r = R.recommendLocal(SHOWS, { today: "2026-12-06", who: "date", mood: "be wowed", showType: null, maxPrice: 250, dealbreakers: [], text: "", liked: ["The Great Gatsby"], exclude: ["The Great Gatsby"] });
+    const linked = r.picks.filter((p) => /Suggested because you liked The Great Gatsby: both (are|feature) /.test(p.why_it_fits));
+    assert.ok(linked.length >= 2, r.picks.map((p) => p.why_it_fits).join(" | "));
+    for (const p of linked) assert.ok(/^.+\. Known for: .+\. Suggested because/.test(p.why_it_fits), p.why_it_fits);
+    for (const p of r.picks) assert.ok(!/Unlike|than The Great Gatsby/.test(p.caution), p.caution);
   });
 
   console.log(failures ? `\n${failures} check(s) failed.` : "\nAll web checks passed.");
