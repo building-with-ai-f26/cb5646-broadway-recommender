@@ -366,9 +366,9 @@ const sloppyAi = async () =>
     const kids = pick({ who: "kids", kidsAges: "6", mood: "be wowed", showType: "musical", maxPrice: null }, "Aladdin");
     assert.ok(/6-year-old/.test(kids.caution), kids.caution);
     const sat = R.recommendLocal(SHOWS, { today: "2026-11-29", who: "solo", mood: "something different", showType: "play", maxPrice: null, dealbreakers: [], text: "", date: "2026-12-05", timeOfDay: "evening" }).picks[0];
-    assert.ok(/On Sat, Dec 5 the .+ show lets out around/.test(sat.caution), sat.caution);
+    assert.ok(/Sat, Dec 5: the .+ show ends around/.test(sat.caution), sat.caution);
     const show = SHOWS.find((s) => s.title === "& Juliet");
-    assert.ok(/close to your \$80 max/.test(R.personalCaution(show, { maxPrice: 80 }, { dislikes: [] }, "2026-11-29")));
+    assert.ok(/near your \$80 cap/.test(R.personalCaution(show, { maxPrice: 80 }, { dislikes: [] }, "2026-11-29")));
     const generic = R.personalCaution(show, {}, { dislikes: [] }, "2026-11-29");
     assert.ok(generic && !/undefined/.test(generic), generic);
   });
@@ -384,7 +384,7 @@ const sloppyAi = async () =>
     const plain = R.recommendLocal(SHOWS, { ...base, exclude: ["Hamilton"] }).picks.map((p) => p.title);
     const liked = R.recommendLocal(SHOWS, { ...base, exclude: ["Hamilton"], liked: ["Hamilton"] });
     assert.notDeepStrictEqual(liked.picks.map((p) => p.title), plain);
-    assert.ok(liked.picks.some((p) => /Like Hamilton, which you liked/.test(p.why_it_fits)));
+    assert.ok(liked.picks.some((p) => /, like Hamilton\./.test(p.why_it_fits) && !/you liked/.test(p.why_it_fits)));
     const top = R.recommendLocal(SHOWS, base).picks[0].title;
     const down = R.recommendLocal(SHOWS, { ...base, exclude: [top], disliked: [top] }).picks.map((p) => p.title);
     assert.ok(!down.includes(top));
@@ -396,6 +396,28 @@ const sloppyAi = async () =>
     assert.deepStrictEqual(R.recommendLocal(SHOWS, base, { pinned: later }).picks.map((p) => p.title), later);
     const mixed = R.recommendLocal(SHOWS, { ...base, maxPrice: 60 }, { pinned: ["Hamilton", "Fake Show"] }).picks;
     assert.ok(mixed.every((p) => p.title !== "Fake Show" && p.title !== "Hamilton") && mixed.length > 0);
+  });
+
+  check("why it fits and heads-up: about two lines each, personal; no two cards open with the same heads-up", () => {
+    const base = { today: "2026-12-06", dealbreakers: [], text: "" };
+    const cases = [
+      { who: "kids", kidsAges: "6", mood: "be wowed", showType: "musical", maxPrice: null },
+      { who: "date", mood: "cry", showType: "musical", maxPrice: 150, text: "Date night, something romantic" },
+      { who: "solo", mood: "something different", showType: "play", maxPrice: null, date: "2026-12-12", timeOfDay: "evening" },
+      { who: "friends", mood: "laugh", showType: null, maxPrice: 80 },
+    ];
+    for (const c of cases) {
+      const picks = R.recommendLocal(SHOWS, { ...base, ...c }).picks.filter((p) => p.fits_all_limits);
+      for (const p of picks) {
+        assert.ok(p.why_it_fits.length <= 170, `why too long: ${p.why_it_fits}`);
+        assert.ok(p.caution.length <= 170 && p.caution.split(/(?<=\.)\s+/).length <= 2, `heads-up too long: ${p.caution}`);
+        assert.ok(!/because you|which you liked/.test(p.why_it_fits), p.why_it_fits);
+      }
+      const heads = picks.map((p) => p.caution.split(/(?<=\.)\s+/)[0]);
+      assert.strictEqual(new Set(heads).size, heads.length, heads.join(" | "));
+    }
+    const kid = R.recommendLocal(SHOWS, { ...base, ...cases[0] }).picks[0];
+    assert.ok(/6-year-old/.test(kid.caution), kid.caution);
   });
 
   console.log(failures ? `\n${failures} check(s) failed.` : "\nAll web checks passed.");
