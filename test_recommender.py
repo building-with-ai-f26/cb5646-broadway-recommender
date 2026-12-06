@@ -174,6 +174,23 @@ def run_offline():
     print(("PASS " if ok_rl else "FAIL ") + f"rate limit: {allowed}/30 allowed, others ok={other_ok}, resets={reset_ok}, global cap={global_ok}")
     failures += not ok_rl
 
+    # Dec 6: a reply cut off mid-JSON (Claude ran out of tokens) must be flagged, not passed off as Claude's picks,
+    # and the call must leave room for thinking (max_tokens 4000, up from 1500).
+    seen_kw = {}
+    def cut_off(**kw):
+        seen_kw.update(kw)
+        return SimpleNamespace(content=[SimpleNamespace(text='{"picks":[{"title":"Wicked","why_it_fits":"Big')])
+    cut = recommend_shows("date night, wow us", who="date", max_price=150,
+                          client=SimpleNamespace(messages=SimpleNamespace(create=cut_off)))
+    good = recommend_shows("date night, wow us", who="date", max_price=150,
+                           client=fake_client(lambda prompt: json.dumps({"picks": [
+                               {"title": t, "why_it_fits": "Fits.", "caution": "Check times."}
+                               for t in ("Wicked", "Chicago", "The Great Gatsby")]})))
+    ok_cut = (cut["filled_from_catalog"] == 3 and all(p.get("from_catalog") for p in cut["picks"])
+              and good["filled_from_catalog"] == 0 and seen_kw.get("max_tokens") == 4000)
+    print(("PASS " if ok_cut else "FAIL ") + "a cut-off Claude reply is flagged as catalog picks; Claude gets 4000 tokens")
+    failures += not ok_cut
+
     print("\nAll offline checks passed." if not failures else f"\n{failures} case(s) failed.")
     return failures
 
