@@ -209,7 +209,7 @@
     <section id="live-demo">
       <h2>Product Showcase (Prototype / Live App / 2-Min Video)</h2>
       <p>
-        <strong>Current Status:</strong> Build 4 in progress (updated Nov 29). Build 4 is on Track A (evaluation): a 10-input test set scored against four rules took the app from 1 of 10 inputs passing every rule to 10 of 10 (see <a href="#evidence">Output Quality</a>). Also new this week: lottery links on every card that has one, picks that follow anything added to the description, and a heads-up written for each person. Build 3 shipped the live web app (no account or API key) and the local Streamlit app, which returns picks from Claude with my own key. New since then: a short description of what every show is about, current deals (like Black Friday sales) with their end dates, and three popular picks on first load (this week's best seller, the newest show and the best deal) that switch to personal picks once the four questions are answered. The catalog now has 37 shows, including two in previews. PostHog runs on both apps and this page.<br />
+        <strong>Current Status:</strong> Build 5 in progress (updated Dec 5). New Dec 5: an optional thumbs up or down on shows you've seen, which steers future picks toward what you liked, and "Share my picks", which sends the three picks by text, email or link and reopens the exact same picks for whoever opens it. Build 4 was on Track A (evaluation): a 10-input test set scored against four rules took the app from 1 of 10 inputs passing every rule to 10 of 10 (see <a href="#evidence">Output Quality</a>). Also new this week: lottery links on every card that has one, picks that follow anything added to the description, and a heads-up written for each person. Build 3 shipped the live web app (no account or API key) and the local Streamlit app, which returns picks from Claude with my own key. New since then: a short description of what every show is about, current deals (like Black Friday sales) with their end dates, and three popular picks on first load (this week's best seller, the newest show and the best deal) that switch to personal picks once the four questions are answered. The catalog now has 36 shows (updated Dec 5). PostHog runs on both apps and this page.<br />
         <strong>Demo:</strong> Two screenshots of the current web version (Nov 27). First, the page as it opens: a "Get picks made for you: 0 of 4 answered" line with the four questions and a Next question button, then "Popular right now · Not personalized yet" with three small cards (best seller, newest show, best deal), each with its price, a short description and any deal. Second, after choosing the "Date night, $150 max" example: the four required questions are filled in from the description and marked "From your description", and the result is three picks, each with a cover, status, what the show is about, any deal running now with its end date, the theater, price, runtime, ages, why it fits, a heads-up, a "Get tickets on the official site" button, an "Enter the lottery" link with the lottery price and provider (third and fourth screenshots, Nov 29), an "I've seen it" button, and an × in the corner to swap just that pick.<br />
         <strong>Try it:</strong> <a href="app/">web version of the show recommender</a> (36 shows running or in previews; catalog updated Dec 5, 2026). Pick an example or describe your night, check the four answers it fills in, and the picks update as you go.
       </p>
@@ -325,7 +325,7 @@
     <!-- LIVING PRD (Updated every week!) -->
     <section id="prd">
       <h2>Living PRD (Product Requirements Document)</h2>
-      <p class="meta">PRD v4 (updated Nov 29): new section 6 sets the quality bar (four rules, a 10-input test set and the before/after scorecard); scope and architecture now cover lottery links, picks that follow the description, and the personal heads-up. PRD v3 (Nov 27) added section 5 on hosting, data and security. Updated every week as we test with real users and learn what works.</p>
+      <p class="meta">PRD v4.1 (Dec 5): scope now covers rating shows you've seen and sharing picks; section 5 covers what ratings and share links store. PRD v4 (Nov 29): new section 6 sets the quality bar (four rules, a 10-input test set and the before/after scorecard); scope and architecture now cover lottery links, picks that follow the description, and the personal heads-up. PRD v3 (Nov 27) added section 5 on hosting, data and security. Updated every week as we test with real users and learn what works.</p>
 
       <h3>1. Target User & The Job to Be Done</h3>
       <p><strong>Who is this for?</strong> Anne, a knowledgeable, engaged theatergoer who sees shows regularly but has limited money, time and planning bandwidth. Anne cares more about finding the right show than the most popular one: something with strong writing, a memorable score and an emotional payoff. Anne already puts in the effort, reading reviews, playing cast recordings and entering lotteries, but that research is scattered across many apps and sites. Anne often chooses for a partner, friend or family member too.</p>
@@ -355,6 +355,7 @@ Every card says in a sentence or two what the show is about, and shows any time-
 The tool picks only from a hand-built catalog of shows that are running or about to open. Hard limits (price, kids' age, show type, rule-outs, and the chosen date: still running and playing that day) are applied in code before anything is ranked, so a pick can never break them; if fewer than three shows fit, the closest near-misses are labeled with what they break.
 
 Secondary feature (built in the command-line prototype, not yet in the web app): paste a resale listing and get a low, medium, or high risk rating with the specific red flags. This is the "before you pay" safety check once they've picked a show.</li>
+        <li><strong>Seen it, liked it, share it (Dec 5):</strong> Shows someone has already seen are never suggested ("I've seen it" on a card, or a checklist). Rating them is optional: right after "I've seen it" the message asks "Liked it? 👍 👎", and every show in the seen list has the same thumbs. A thumbs up moves shows that share its tags (for example history, rock, emotional) higher and says so on the card ("Like The Lost Boys, which you liked"); a thumbs down moves similar shows lower. Hard limits never change. "Share my picks" opens the phone's own share sheet, or on a computer a menu with Email, Text message, Copy link and Copy as text. The message lists each pick with theater, price, ticket link and lottery link, plus a link that reopens the same three picks with the same answers for whoever opens it ("Shared with you. Change any answer to make them yours.").</li>
         <li><strong>Out of Scope #1:</strong> Live prices or seat inventory (prices are typical ranges and are labeled that way; deals are published sales with an end date, not live prices)</li>
         <li><strong>Out of Scope #2:</strong> Scraping Facebook or forums</li>
         <li><strong>Out of Scope #3:</strong> Buying tickets or messaging sellers</li>
@@ -369,7 +370,7 @@ Secondary feature (built in the command-line prototype, not yet in the web app):
       <div class="grid-2">
         <div class="stat-box">
           <div class="stat-label">Cumulative Build Spend</div>
-          <div class="stat-value">$27.78 through Build 3 so far ($21.78 Claude subscription from Build 1, $0 extra in Build 2, $6 Claude API in Build 3)</div>
+          <div class="stat-value">$49.56 through Build 5 so far ($21.78 Claude subscription from Build 1, $0 extra in Build 2, $6 Claude API in Build 3, $0 extra in Build 4, $21.78 Claude subscription for December in Build 5)</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Est. Cost Per User Run</div>
@@ -399,7 +400,8 @@ Secondary feature (built in the command-line prototype, not yet in the web app):
       <p><strong>Database choice: none, on purpose.</strong> There are no accounts and no sign-in, so there is no personal data to store or protect. Everything the product keeps lives in one of three places:</p>
       <ul>
         <li><strong>The show catalog</strong> (<code>data/shows.json</code>) is a file in the repo, versioned in git, so every past version can be restored. It includes each show's description and deals, and this week's best seller, all public information with sources.</li>
-        <li><strong>The "shows I've seen" list</strong> stays in each visitor's own browser (<code>localStorage</code>). It never reaches me, and clearing the browser clears it.</li>
+        <li><strong>The "shows I've seen" list and thumbs up/down ratings</strong> stay in each visitor's own browser (<code>localStorage</code>; ratings in their own key so the seen list's format never changed). They never reach me, and clearing the browser clears them. PostHog records only that a show was rated, not who rated it.</li>
+        <li><strong>Share links</strong> carry only the four answers, any optional date and rule-outs, and the three show names in the URL. Never the typed description or the seen list. Every value is checked against the real options and catalog when the link opens, so a tampered link is ignored.</li>
         <li><strong>Usage analytics</strong> go to PostHog (US cloud): anonymous events and, on the web pages, session replays kept for 30 days. Form fields are masked in replays, typed text is never sent as an event, and PostHog drops visitors' IP addresses ("anonymize IPs" turned on Nov 21). The page uses PostHog's public key, which can only add events: I tested it from the browser console, and reading, querying and deleting with it were all rejected.</li>
       </ul>
       <p>If the product ever needs saved accounts or shared data, that means adding a server and a database behind sign-in, with writes going through the server's secret key, not the browser.</p>
@@ -622,9 +624,18 @@ Secondary feature (built in the command-line prototype, not yet in the web app):
       <div class="log-entry">
         <h3>Build 5 · Ship.installer: Launch Ops, Rollback Check & 2-Min Video (Due Dec 7)</h3>
         <ul>
+          <li><strong>Shipped Dec 5 (pull requests #44 and #45):</strong>
+            <ul>
+              <li><strong>Thumbs up/down on shows you've seen:</strong> optional, right after "I've seen it" and on every show in the seen list. Liked shows pull similar shows up with a reason on the card; disliked ones push similar shows down. Two new regression checks; the 10-input eval still scores 10/10 on every rule.</li>
+              <li><strong>Share my picks:</strong> replaces "Copy my picks". Phone share sheet, or Email / Text message / Copy link / Copy as text on a computer. The link reopens the same three picks. Tested end to end, including a tampered link, and checked on the live site after merging.</li>
+              <li><strong>Catalog update (Dec 5):</strong> Two Strangers removed (closed Nov 29), Schmigadoon! now closes Apr 4, 2027 (rechecked against Broadway News, TDF and Broadway.com). This replaced the Nov 30 automatic update (#43), which had conflicted with #44; its TodayTix Cyber Sale deals were left out because they end Dec 6.</li>
+              <li><strong>New PostHog events:</strong> <code>show_rated</code>, <code>share_opened</code>, <code>picks_shared</code> (with the method) and <code>shared_link_opened</code>.</li>
+            </ul>
+          </li>
+          <li><strong>What broke (Dec 5):</strong> Claude could no longer push to GitHub. The Claude GitHub App on the course organization had no repositories selected, so every push and pull request was refused, and the Monday catalog update (#43) could not merge itself. I requested access for this repo (the org owners must approve it). Until then, changes are pushed from my own computer with a one-click script, and pull requests are opened and merged in my signed-in browser. Lesson: when the agent's access fails, check the GitHub App's repository list first.</li>
           <li><strong>Launch Ops & Safety:</strong> Not started.</li>
           <li><strong>2-Minute Video & Final Polish:</strong> Not started.</li>
-          <li><strong>Cost & time this week:</strong> Not started.</li>
+          <li><strong>Cost & time this week:</strong> $21.78 · 2 hours. The $21.78 is the monthly Claude subscription. No Claude API calls: every test used the built-in ranker or a fake Claude. Cumulative spend: $49.56.</li>
         </ul>
       </div>
     </section>
