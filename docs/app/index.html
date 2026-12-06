@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FIOsO12lH3pztNk4E0t8F4oviyOKG1nk/awpcHkDJwM=' 'sha256-nSp08gWBh/9yWWeG9UpID+Ey0nYHJA81BIze8dJ5JlY=' 'sha256-p6gjMcXgHxqSUFWgIssgZCAUIiUl4Wo6e2zGKQ4q/JM=' https://us-assets.i.posthog.com; connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FIOsO12lH3pztNk4E0t8F4oviyOKG1nk/awpcHkDJwM=' 'sha256-0cdxVyoEwEggwxP8a8EmgFffjVnf0tJ0/VPOk+gcAfw=' 'sha256-Jas8qRNb7sZfALGSdp1Gk7veP3HcBWZtsucXXbU03cc=' https://us-assets.i.posthog.com; connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Broadway Concierge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -183,7 +183,7 @@ button.line:hover { background: var(--accent-soft); }
 .seenchip { display: inline-flex; align-items: center; gap: 2px; padding-left: 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--tint); font-size: .92rem; }
 .seenchip button { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: none; color: var(--muted); border-radius: 999px; cursor: pointer; font-size: 1.1rem; }
 .seenchip button:hover { color: var(--ink); background: var(--line); }
-.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 32px); padding: 6px 8px 6px 16px; background: var(--ink); color: var(--surface); border-radius: 12px; box-shadow: 0 8px 28px rgba(10, 20, 40, .28); font-size: .95rem; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: max-content; max-width: calc(100vw - 32px); padding: 6px 8px 6px 16px; background: var(--ink); color: var(--surface); border-radius: 12px; box-shadow: 0 8px 28px rgba(10, 20, 40, .28); font-size: .95rem; }
 .toast[hidden] { display: none; }
 .toast button { min-height: 44px; padding: 0 10px; background: none; border: 0; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 @media (max-width: 600px) { .toast { bottom: 76px; } }
@@ -193,6 +193,21 @@ button.line:hover { background: var(--accent-soft); }
 .actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
 .actions button.line { flex: none; height: 48px; }
 .copybox { display: grid; gap: 6px; }
+.thumbs { display: inline-flex; align-items: center; gap: 2px; }
+.thumb { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: pointer; }
+.thumb:hover { color: var(--ink); background: var(--line); }
+.thumb[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); }
+.thumb:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.toast .thumb { color: var(--surface); }
+.toast .thumb:hover { background: rgba(255, 255, 255, .16); color: var(--surface); }
+.toast .thumb[aria-pressed="true"] { background: var(--bulb); color: var(--ink); }
+.toast .ask { opacity: .85; margin-right: 2px; }
+.sharepanel { display: grid; gap: 10px; padding: 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); }
+.sharepanel .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.sharepanel a.line, .sharepanel button.line { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--accent); border-radius: 10px; color: var(--accent); font: inherit; font-weight: 700; text-decoration: none; background: transparent; cursor: pointer; }
+.sharepanel a.line:hover, .sharepanel button.line:hover { background: var(--accent-soft); }
+.sharepanel a.line:focus-visible, .sharepanel button.line:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sharepanel .hint { margin: 0; }
 .copybox textarea { min-height: 120px; font-size: .92rem; }
 .foot { color: var(--muted); font-size: .88rem; max-width: 62ch; }
 
@@ -394,7 +409,7 @@ button.line:hover { background: var(--accent-soft); }
           </div>
         </details>
         <div class="seenlist" id="seenList" aria-label="Shows you've seen"></div>
-        <p class="hint" id="seenHint">Tick every show you've already been to. We won't suggest them. Saved on this device only. You can also tap "I've seen it" on any pick.</p>
+        <p class="hint" id="seenHint">Tick every show you've already been to. We won't suggest them. Optional: rate them thumbs up or down and we'll suggest more like the ones you liked. Saved on this device only. You can also tap "I've seen it" on any pick.</p>
       </fieldset>
     </form>
 
@@ -417,12 +432,21 @@ button.line:hover { background: var(--accent-soft); }
         <div class="teaser-open" id="teaserOpen"></div>
       </section>
       <p class="sr-only" id="status" role="status"></p>
-      <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastText"></span><button type="button" id="toastUndo">Undo</button></div>
+      <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastText"></span><span class="thumbs" id="toastRate" hidden><span class="ask">Liked it?</span></span><button type="button" id="toastUndo">Undo</button></div>
       <div id="notices"></div>
       <div id="picks"></div>
       <div class="actions" id="actions" hidden>
         <button type="button" class="line" id="more">Show me different picks</button>
-        <button type="button" class="line" id="copy">Copy my picks</button>
+        <button type="button" class="line" id="share" aria-expanded="false" aria-controls="sharePanel">Share my picks</button>
+      </div>
+      <div class="sharepanel" id="sharePanel" hidden>
+        <div class="row">
+          <a class="line" id="shareEmail" href="#">Email</a>
+          <a class="line" id="shareText" href="#">Text message</a>
+          <button type="button" class="line" id="shareLink">Copy link</button>
+          <button type="button" class="line" id="copy">Copy as text</button>
+        </div>
+        <p class="hint">The link opens these same three picks with your answers, so others can see them or change the answers for their own night. Your description and the shows you've seen aren't included.</p>
       </div>
       <div class="copybox" id="copybox" hidden>
         <p class="hint">Your browser blocked copying. Select this text and copy it.</p>
@@ -740,6 +764,18 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
         }
       }
     }
+    // Shows they rated after seeing them: more like the ones they liked, fewer like the ones they didn't.
+    for (const l of ctx.ratedUp || []) {
+      const n = sharedTags(show, l).length;
+      if (n && l.title !== show.title) {
+        score += Math.min(n, 3) * 1.5;
+        reasons.push(`Like ${l.title}, which you liked (both ${joinList(sharedTags(show, l).slice(0, 2))})`);
+      }
+    }
+    for (const l of ctx.ratedDown || []) {
+      const n = sharedTags(show, l).length;
+      if (n && l.title !== show.title) score -= Math.min(n, 3) * 2;
+    }
     for (const a of ctx.avoided) {
       if (a.title === show.title) score -= 8;
       else score -= Math.min(sharedTags(show, a).length, 3) * 1.5;
@@ -755,12 +791,15 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
   // Every "why" line ends with something only this show has (its tags and who it suits), so three picks
   // never read as the same sentence.
   function whyText(show, reasons) {
-    const picked = reasons.slice(0, 3);
+    // A reason tied to a show they named or rated comes right after the mood line, so it isn't cut.
+    const personal = (r) => r.startsWith("Similar to") || r.startsWith("Like ");
+    const ordered = reasons.filter((r, i) => i === 0 || personal(r)).concat(reasons.filter((r, i) => i > 0 && !personal(r)));
+    const picked = ordered.slice(0, 3);
     const tags = (show.tags || []).slice(0, 2), suits = (show.good_for || []).slice(0, 1);
     const own = tags.length ? `Known for: ${joinList(tags)}${suits.length ? `; suits ${suits[0]}` : ""}` :
       suits.length ? `Suits ${joinList(show.good_for.slice(0, 2))}` : "";
     // Keep what ties the pick to the person ("Matches your interest in…"); the generic who-line gives way.
-    if (own && !picked.some((r) => r.startsWith("Similar to"))) {
+    if (own && !picked.some(personal)) {
       const generic = picked.findIndex((r) => /^(Good for|Works)/.test(r));
       if (picked.length === 3 && generic >= 0) picked.splice(generic, 1);
       if (picked.length === 3) picked.pop();
@@ -937,11 +976,14 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
 
   // ------------------------------------------------------------ the recommender
 
-  function prepare(shows, input) {
+  // allShows: the whole catalog, so shows they rated (often seen, so not in `shows`) can still be found.
+  function prepare(shows, input, allShows) {
     const ages = input.who === "kids" ? parseAges(input.kidsAges) : [];
     const limits = { maxPrice: input.maxPrice || null, kidsAges: ages, dealbreakers: input.dealbreakers || [], showType: input.showType || null,
       date: input.date || null, timeOfDay: input.date ? input.timeOfDay || null : null };
     const ctx = analyzeText(input.text, shows);
+    const byTitle = (list) => (list || []).map((t) => (allShows || shows).find((s) => s.title === t)).filter(Boolean);
+    ctx.ratedUp = byTitle(input.liked); ctx.ratedDown = byTitle(input.disliked);
     const eligible = shows.filter((s) => !violations(s, limits).length);
     const ranked = eligible
       .map((s) => ({ show: s, ...scoreShow(s, { ...input, kidsAges: input.kidsAges }, ctx) }))
@@ -991,12 +1033,18 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
 
   function recommendLocal(allShows, input, opts) {
     const shows = available(allShows, input);
-    const { limits, ctx, eligible, ranked, want } = prepare(shows, input);
+    const { limits, ctx, eligible, ranked, want } = prepare(shows, input, allShows);
     const wanted = (opts && opts.offset) || 0;
     const start = eligible.length > want && wanted > 0 ? wanted % eligible.length : 0;
     let slice = ranked.map((r, i) => ({ ...r, rank: i + 1 })).slice(start, start + want);
     if (slice.length < want && eligible.length > want)
       slice = slice.concat(ranked.slice(0, want - slice.length).map((r, i) => ({ ...r, rank: i + 1 })));
+    // A shared link reopens the sender's exact picks, as long as they still fit the shared answers.
+    if (opts && opts.pinned && opts.pinned.length) {
+      const numbered = ranked.map((r, i) => ({ ...r, rank: i + 1 }));
+      const pinned = opts.pinned.map((t) => numbered.find((r) => r.show.title === t)).filter(Boolean).slice(0, want);
+      slice = pinned.concat(numbered.filter((r) => !pinned.includes(r)).slice(0, want - pinned.length));
+    }
     const picks = slice.map((r) => ({ ...makePick(r.show, whyText(r.show, r.reasons), personalCaution(r.show, input, ctx, input.today), true), rank: r.rank }));
     const message = addNearMisses(picks, shows, limits, eligible.length);
     picks.forEach((p, i) => { if (!p.rank) p.rank = i + 1; });
@@ -1297,7 +1345,8 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
   loadAnalytics(POSTHOG);
   function track(name, props) { try { if (window.posthog && typeof window.posthog.capture === "function") window.posthog.capture(name, props || {}); } catch (e) { /* analytics must never break the app */ } }
   let firstTouch = null, firstPicksSent = false, lastPicksKey = "";
-  const touch = () => { if (firstTouch === null) firstTouch = Date.now(); };
+  let sharedPins = null; // titles from a shared link; dropped as soon as the visitor changes anything
+  const touch = () => { if (firstTouch === null) firstTouch = Date.now(); if (sharedPins) { sharedPins = null; $("readNote").hidden = true; } };
 
   const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -1471,6 +1520,7 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
       firstShow: { yes: true, both: true, no: false }[state.first] ?? null, // anyone new -> favor first-timer-friendly shows
       date: state.date || null, timeOfDay: state.date ? state.tod || null : null,
       exclude: [...seen, ...skipped],
+      liked: seen.filter((t) => ratings[t] === "up"), disliked: seen.filter((t) => ratings[t] === "down"),
     };
   }
 
@@ -1931,10 +1981,39 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
   let seen = [], skipped = [], freshTitle = null, undoAction = null, toastTimer = null;
   try { seen = (JSON.parse(localStorage.getItem(SEEN_KEY) || "[]") || []).filter((t) => BY_TITLE[t]); } catch (e) { seen = []; }
   function saveSeen() { try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch (e) { /* private mode: keep for this visit */ } }
+  // Optional thumbs up/down on shows they've seen, in their own key so the seen list's format never changes.
+  const RATE_KEY = "broadwayConcierge.ratings.v1";
+  let ratings = {};
+  try { const r = JSON.parse(localStorage.getItem(RATE_KEY) || "{}") || {}; for (const t in r) if (BY_TITLE[t] && (r[t] === "up" || r[t] === "down")) ratings[t] = r[t]; } catch (e) { ratings = {}; }
+  function saveRatings() { try { localStorage.setItem(RATE_KEY, JSON.stringify(ratings)); } catch (e) { /* private mode */ } }
+  const THUMB = {
+    up: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>',
+    down: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>',
+  };
+  function thumbButtons(title, from, onRated) {
+    return ["up", "down"].map((v) => {
+      const b = el("button", "thumb"); b.type = "button"; b.innerHTML = THUMB[v];
+      b.setAttribute("aria-label", v === "up" ? `I liked ${title}` : `${title} wasn't for me`);
+      b.title = v === "up" ? "Liked it" : "Not for me";
+      b.setAttribute("aria-pressed", String(ratings[title] === v));
+      b.addEventListener("click", () => { setRating(title, ratings[title] === v ? null : v, from); if (onRated) onRated(ratings[title] || null); });
+      return b;
+    });
+  }
+  /** Rate a seen show (null clears it). Liked shows pull similar ones up; disliked ones push similar ones down. */
+  function setRating(title, value, from) {
+    touch();
+    if (value) ratings[title] = value; else delete ratings[title];
+    saveRatings(); renderSeenList();
+    track("show_rated", { title, rating: value || "cleared", from });
+    clearTimeout(seenTimer); seenTimer = setTimeout(() => update(true, true), 120);
+  }
   let seenTimer = null;
   function setSeen(next, from) {
     const added = next.filter((t) => !seen.includes(t)), removed = seen.filter((t) => !next.includes(t));
-    seen = next; saveSeen(); renderSeenList();
+    seen = next; saveSeen();
+    if (removed.some((t) => t in ratings)) { removed.forEach((t) => delete ratings[t]); saveRatings(); }
+    renderSeenList();
     added.forEach((t) => track("show_marked_seen", { title: t, from }));
     removed.forEach((t) => track("seen_removed", { title: t, from }));
     clearTimeout(seenTimer); seenTimer = setTimeout(() => update(true, true), 120);
@@ -1955,9 +2034,11 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
     const list = $("seenList"); list.replaceChildren();
     for (const t of seen) {
       const chip = el("span", "seenchip", t);
+      const rate = el("span", "thumbs"); rate.setAttribute("role", "group"); rate.setAttribute("aria-label", `Did you like ${t}? Optional`);
+      rate.append(...thumbButtons(t, "chip"));
       const b = el("button", "", "×"); b.type = "button"; b.setAttribute("aria-label", `Remove ${t} from shows you've seen`);
       b.addEventListener("click", () => setSeen(seen.filter((x) => x !== t), "chip"));
-      chip.append(b); list.append(chip);
+      chip.append(rate, b); list.append(chip);
     }
     $("seenSummary").textContent = seen.length ? `Shows you've seen (${seen.length} selected)` : "Choose shows you've seen";
     if ($("seenPick").open) {
@@ -1972,11 +2053,21 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
   $("seenClear").addEventListener("click", () => { if (seen.length) setSeen([], "clear"); });
   $("seenDone").addEventListener("click", () => { $("seenPick").open = false; $("seenFilter").value = ""; $("seenPick").querySelector("summary").focus(); });
 
-  function showToast(text, undo) {
+  /** A short message with Undo. With rateTitle, it also asks (optionally) whether they liked that show. */
+  function showToast(text, undo, rateTitle) {
     $("toastText").textContent = text; undoAction = undo || null;
     $("toastUndo").hidden = !undo; $("toast").hidden = false;
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => { $("toast").hidden = true; undoAction = null; }, 7000);
+    const rate = $("toastRate");
+    rate.querySelectorAll(".thumb").forEach((b) => b.remove());
+    rate.hidden = !rateTitle;
+    if (rateTitle) rate.append(...thumbButtons(rateTitle, "toast", (v) => {
+      rate.querySelectorAll(".thumb").forEach((b, i) => b.setAttribute("aria-pressed", String(v === (i ? "down" : "up"))));
+      $("toastText").textContent = v === "up" ? `Thanks! We'll suggest more like ${rateTitle}.` : v === "down" ? `Got it. Fewer shows like ${rateTitle}.` : text;
+      clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 5000);
+    }));
+    clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, rateTitle ? 10000 : 7000);
   }
+  function hideToast() { $("toast").hidden = true; undoAction = null; }
   $("toastUndo").addEventListener("click", () => { const u = undoAction; $("toast").hidden = true; undoAction = null; if (u) { track("undo_clicked"); u(); } });
 
   /** Replace one pick, keeping the other two where they are. */
@@ -2000,8 +2091,8 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
     if (!seen.includes(title)) { seen.push(title); saveSeen(); renderSeenList(); }
     const added = replaceOne(title, idx, "seen");
     track("show_marked_seen", { title, from, replaced_by: added });
-    const undo = () => { seen = seen.filter((t) => t !== title); saveSeen(); renderSeenList(); update(true, true); };
-    showToast(added ? `Marked ${title} as seen. Here's ${added} instead.` : `Marked ${title} as seen.`, undo);
+    const undo = () => { seen = seen.filter((t) => t !== title); saveSeen(); if (title in ratings) { delete ratings[title]; saveRatings(); } renderSeenList(); update(true, true); };
+    showToast(added ? `Marked ${title} as seen. Here's ${added} instead.` : `Marked ${title} as seen.`, undo, title);
   }
   function focusSlot(i) {
     const h = document.querySelectorAll("#picks .show h3")[i];
@@ -2021,7 +2112,7 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
     refreshProgress();
     if (!complete()) { renderEmpty(); return; }
     const input = toInput();
-    const result = R.recommendLocal(SHOWS, input, { offset });
+    const result = R.recommendLocal(SHOWS, input, { offset, pinned: offset ? null : sharedPins });
     freshTitle = null;
     if (stable && lastResult && !lastResult.featured && lastResult.picks.length) { // first-load picks never pin personal picks in place
       const prev = lastResult.picks.map((p) => p.title);
@@ -2103,13 +2194,85 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
   });
   $("more").addEventListener("click", () => { track("different_picks_clicked"); offset = (offset + 3) % (lastResult.eligibleCount || 3); update(true); $("picksTop").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); });
 
-  $("copy").addEventListener("click", async () => {
-    if (!lastResult) return;
-    const text = "My Broadway picks:\n" + lastResult.picks.map((p, i) => `${i + 1}. ${p.title} at ${p.theater}, ${money(p)} (typical, not live)` + (p.date && p.performances && p.performances.length ? `, ${R.fmtDay(p.date)} at ${p.performances.map(R.fmtTime).join(" & ")}` : "") + (p.official_url ? ` ${p.official_url}` : "")).join("\n") + "\nMade with Broadway Concierge.";
-    track("picks_copied");
-    try { await navigator.clipboard.writeText(text); $("status").textContent = "Copied your picks."; $("copy").textContent = "Copied"; setTimeout(() => { $("copy").textContent = "Copy my picks"; }, 1800); }
+  // ---------------------------------------------------------------- sharing
+  // A share is a short text list plus a link that reopens the same three picks with the same answers.
+  // The link carries only the answers (never the description or the seen list), and every value in it is checked.
+  const LABEL = {
+    who: { solo: "just me", date: "a date night", friends: "friends", family: "family (adults)", kids: "taking kids" },
+    mood: { laugh: "to laugh", cry: "something that might make us cry", "be wowed": "to be wowed", "sing along": "to sing along" },
+  };
+  function shareUrl() {
+    const q = new URLSearchParams();
+    if (state.who) q.set("who", state.who);
+    if (state.who === "kids" && state.age !== null) q.set("age", String(state.age));
+    if (state.mood) q.set("mood", state.mood);
+    if (state.type) q.set("type", state.type);
+    q.set("budget", state.budget === null || state.budget === undefined ? "any" : String(state.budget));
+    if (state.first) q.set("first", state.first);
+    if (state.rules.length) q.set("rules", state.rules.join(","));
+    if (state.date) q.set("date", state.date);
+    if (state.date && state.tod) q.set("tod", state.tod);
+    if (lastResult && !lastResult.featured) q.set("picks", lastResult.picks.map((p) => p.title).join("|"));
+    return location.origin + location.pathname + "?" + q.toString();
+  }
+  function shareText(withLink) {
+    const bits = [LABEL.who[state.who], LABEL.mood[state.mood], state.type && state.type !== "either" ? state.type : "",
+      state.budget ? `up to $${state.budget} a ticket` : "", state.date ? R.fmtDay(state.date) + (state.tod ? ` (${state.tod})` : "") : ""].filter(Boolean);
+    const lines = [`Broadway picks${bits.length ? " for " + bits.join(", ") : ""}:`];
+    lastResult.picks.forEach((p, i) => {
+      const show = BY_TITLE[p.title] || {}, lot = show.lottery;
+      lines.push(`${i + 1}. ${p.title}, ${p.theater}, ${money(p)}` + (p.date && p.performances && p.performances.length ? `, ${R.fmtDay(p.date)} at ${p.performances.map(R.fmtTime).join(" & ")}` : ""));
+      if (p.official_url) lines.push(`   Tickets: ${p.official_url}`);
+      if (lot && lot.url) lines.push(`   Lottery${lot.price ? ` ($${lot.price})` : ""}: ${lot.url}${lot.show_specific ? "" : ` (pick ${p.title} in the list)`}`);
+    });
+    if (withLink) lines.push("", `See them, or change the answers for your night: ${shareUrl()}`);
+    lines.push("Made with Broadway Concierge.");
+    return lines.join("\n");
+  }
+  async function copyOut(text, button, done, kind) {
+    track("picks_shared", { method: kind, picks: lastResult.picks.map((p) => p.title) });
+    try { await navigator.clipboard.writeText(text); $("status").textContent = done; const old = button.textContent; button.textContent = "Copied"; setTimeout(() => { button.textContent = old; }, 1800); }
     catch (e) { $("copybox").hidden = false; const t = $("copytext"); t.value = text; t.focus(); t.select(); }
+  }
+  const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  $("share").addEventListener("click", async () => {
+    if (!lastResult) return;
+    // Phones: the native share sheet (Messages, WhatsApp, Mail, Notes...). Elsewhere: our own menu.
+    if (coarse && navigator.share) {
+      try { await navigator.share({ title: "Our Broadway picks", text: shareText(false), url: shareUrl() }); track("picks_shared", { method: "share_sheet", picks: lastResult.picks.map((p) => p.title) }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; } // closed the sheet: do nothing
+    }
+    const panel = $("sharePanel"), open = panel.hidden;
+    panel.hidden = !open; $("share").setAttribute("aria-expanded", String(open));
+    if (open) {
+      const body = shareText(true);
+      $("shareEmail").href = "mailto:?subject=" + encodeURIComponent("Broadway picks for our night") + "&body=" + encodeURIComponent(body);
+      $("shareText").href = "sms:?&body=" + encodeURIComponent(shareText(false) + "\n" + shareUrl());
+      track("share_opened");
+    }
   });
+  $("shareEmail").addEventListener("click", () => track("picks_shared", { method: "email", picks: lastResult.picks.map((p) => p.title) }));
+  $("shareText").addEventListener("click", () => track("picks_shared", { method: "text", picks: lastResult.picks.map((p) => p.title) }));
+  $("shareLink").addEventListener("click", () => copyOut(shareUrl(), $("shareLink"), "Copied a link to your picks.", "link"));
+  $("copy").addEventListener("click", () => copyOut(shareText(true), $("copy"), "Copied your picks.", "text"));
+
+  /** Open a shared link: fill the answers from the URL (known values only) and pin the sender's picks. */
+  function openShared() {
+    const q = new URLSearchParams(location.search);
+    if (!q.has("who") && !q.has("mood")) return false;
+    const known = (name, v) => v && document.querySelector(`input[name="${name}"][value="${CSS.escape(v)}"]`) ? v : undefined;
+    state = fresh();
+    state.who = known("who", q.get("who")); state.mood = known("mood", q.get("mood")); state.type = known("type", q.get("type"));
+    const b = q.get("budget"); state.budget = b === "any" ? null : /^\d{1,3}$/.test(b || "") && +b >= 10 && +b <= 400 ? +b : undefined;
+    const age = q.get("age"); if (state.who === "kids" && /^\d{1,2}$/.test(age || "") && +age <= 17) state.age = +age;
+    const first = q.get("first"); if (["yes", "no", "both"].includes(first)) state.first = first;
+    state.rules = (q.get("rules") || "").split(",").filter((r) => r && document.querySelector(`input[name="rules"][value="${CSS.escape(r)}"]`));
+    const d = q.get("date"); if (/^\d{4}-\d{2}-\d{2}$/.test(d || "") && d >= TODAY) { state.date = d; state.tod = known("tod", q.get("tod")) || ""; }
+    const pins = (q.get("picks") || "").split("|").filter((t) => BY_TITLE[t]).slice(0, 3);
+    sharedPins = pins.length ? pins : null;
+    track("shared_link_opened", { picks: pins, complete: complete() });
+    return true;
+  }
 
   // phone: a bar that jumps down to the picks while they are off screen
   if ("IntersectionObserver" in window) {
@@ -2127,8 +2290,14 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
   foot.append(a, document.createTextNode(" sells official tickets. "), b, document.createTextNode("."));
 
   renderSeenList();
+  const shared = openShared();
   syncControls();
   update();
+  if (shared && lastResult && !lastResult.featured) {
+    const note = $("readNote"); note.replaceChildren(el("b", "", "Shared with you."), document.createTextNode(" These are someone's picks for their night. Change any answer to make them yours."));
+    note.hidden = false;
+    $("picksTop").scrollIntoView({ block: "start" }); // they came to see the picks, not the questions
+  }
 })();
 </script>
 </body>
