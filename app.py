@@ -563,7 +563,7 @@ def recommend_shows(text, who=None, kids_ages="", mood=None, max_price=None,
     want = min(3, len(eligible))
     by_title = {s["title"]: s for s in eligible}
 
-    picks, assumptions = [], ""
+    picks, assumptions, filled = [], "", 0
     if want:
         details = {
             "who_is_going": {"family": "adult family members, all 18 or older",
@@ -586,7 +586,9 @@ def recommend_shows(text, who=None, kids_ages="", mood=None, max_price=None,
         data = None
         for _ in range(2):  # one retry if the reply isn't valid JSON
             try:
-                data = parse_json(ask(SYSTEM, user, client=client))
+                # 4000 leaves room for the model's thinking: with the full catalog it used ~1,260
+                # tokens on Dec 6, and at the old 1500 limit a longer think cut the answer off.
+                data = parse_json(ask(SYSTEM, user, client=client, max_tokens=4000))
                 break
             except (ValueError, json.JSONDecodeError):
                 continue
@@ -602,6 +604,7 @@ def recommend_shows(text, who=None, kids_ages="", mood=None, max_price=None,
                     "fits_all_limits": True,
                 })
         # Safety net: if the AI returned too few valid picks, fill from the catalog.
+        ai_count = len(picks)
         for show in sorted(eligible, key=lambda s: s["price_low"]):
             if len(picks) >= want:
                 break
@@ -611,7 +614,9 @@ def recommend_shows(text, who=None, kids_ages="", mood=None, max_price=None,
                     "why_it_fits": "Good for: " + ", ".join(show.get("good_for", [])) + ".",
                     "caution": "Not for: " + ", ".join(show.get("not_for", [])) + ".",
                     "fits_all_limits": True,
+                    "from_catalog": True,  # Claude's answer didn't cover this slot
                 })
+        filled = len(picks) - ai_count
 
     # If fewer than 3 shows fit, add the closest near-misses and say what they break.
     message = ""
@@ -645,7 +650,7 @@ def recommend_shows(text, who=None, kids_ages="", mood=None, max_price=None,
             note = (f"{fmt_day(date)} is in a holiday week, when Broadway schedules often change. "
                     "Check times on the official site before buying.")
             assumptions = f"{assumptions} {note}".strip() if assumptions else note
-    return {"picks": picks, "assumptions": assumptions, "message": message}
+    return {"picks": picks, "assumptions": assumptions, "message": message, "filled_from_catalog": filled}
 
 
 def format_result(result):

@@ -271,6 +271,7 @@ if clicked:
         has_kids_ages=bool(kids_ages.strip()), text_length=len(text.strip()),
         picks=[p["title"] for p in result["picks"]],
         near_misses=sum(1 for p in result["picks"] if not p["fits_all_limits"]),
+        filled_from_catalog=result.get("filled_from_catalog", 0),
         seconds_to_first_picks=round(time.time() - st.session_state.started, 1) if first else None,
     )
 
@@ -289,6 +290,10 @@ if st.session_state.get("last_picks"):
         st.session_state.stale_sent = False
     if result["message"]:
         st.info(result["message"])
+    if result.get("filled_from_catalog"):
+        n = result["filled_from_catalog"]
+        st.warning(f"Claude's answer couldn't be used for {n} of these picks, so {'it comes' if n == 1 else 'they come'} "
+                   "from the catalog's own notes (cheapest fits first). Click **Find my shows** again to ask Claude again.")
     for i, p in enumerate(result["picks"], 1):
         show_card(i, p)
     if result["assumptions"]:

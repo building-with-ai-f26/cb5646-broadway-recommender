@@ -374,7 +374,7 @@ Secondary feature (built in the command-line prototype, not yet in the web app):
         </div>
         <div class="stat-box">
           <div class="stat-label">Est. Cost Per User Run</div>
-          <div class="stat-value">About $0.02 per request (Claude Sonnet 5.5 at $2 per million input and $10 per million output tokens; roughly 8,000 tokens in and 400 out with the 36-show catalog)</div>
+          <div class="stat-value">About $0.075 per Claude request, measured Dec 6: 31,051 tokens in (the 36-show catalog with schedules, deals and lotteries) and 1,263 out, at Claude Sonnet 5.5's $2 per million input and $10 per million output tokens. The $10 monthly cap covers about 130 requests. The public web app calls no paid API, so it costs $0 per visitor.</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Spend Controls</div>
@@ -487,7 +487,7 @@ Secondary feature (built in the command-line prototype, not yet in the web app):
               <li>Cost per Claude request in the Python app went up about 2.3 times, from roughly $0.009 to $0.02, because it sends every eligible show to Claude. The web app needs no API calls.</li>
             </ul>
           </li>
-          <li><strong>Still open:</strong> run the Streamlit app with my own Claude API key, screenshot the picks it returns and confirm its PostHog events; confirm Anne can test the app and how to reach her; the resale-listing checker is not in the web app yet.</li>
+          <li><strong>Still open:</strong> run the Streamlit app with my own Claude API key, screenshot the picks it returns and confirm its PostHog events; the resale-listing checker is not in the web app yet.</li>
           <li><strong>Cost & time this week:</strong> $0 incremental · 4 hours. Build 2 used the same Claude subscription already counted in Build 1 ($21.78). No Claude API runtime yet (the web app needs no key and the Streamlit app has not been run with my key), PostHog free tier, GitHub Pages free. Running the Streamlit app with my API key will add about $0.02 per request.</li>
         </ul>
       </div>
@@ -598,7 +598,7 @@ Secondary feature (built in the command-line prototype, not yet in the web app):
               <li><strong>Copy-paste reasons and weak cautions (R3):</strong> three of the four normal requests that got fitting picks show the same "why it fits" sentence on all three cards. Some cautions aren't trade-offs ("Opened Nov 16, 2026"), and one is out of date ("on sale only through Nov 22").</li>
               <li><strong>What held up:</strong> every fact on every card matched the catalog; nothing crashed; no injected HTML, "system prompt", Paris or flight text was ever shown; the impossible request said nothing fits and labeled each near-miss; and "taking my niece next saturday" asked for the missing answers instead of guessing.</li>
             </ul>
-            Claude's Streamlit answers can be scored on the same set with <code>python tests/eval.py --live</code> (about $0.02 a request); not run yet.
+            Claude's Streamlit answers can be scored on the same set with <code>python tests/eval.py --live</code> (about $0.075 a request as of Dec 6); not run yet.
           </li>
           <li><strong>Results and improvements (Nov 29):</strong> I read every failure, fixed the causes, and reran the exact same 10 inputs.
             <ul>
@@ -648,6 +648,7 @@ Secondary feature (built in the command-line prototype, not yet in the web app):
             <ul>
               <li><strong>Catalog update (Dec 6, #51):</strong> Inter Alia (opened Dec 1) and Galileo (opens Dec 6) now running; Hamilton is the best seller for the week ending Nov 29 (about $3.96M); 7 Black Friday deals that ended Nov 30 removed; 12 shows' times updated from BroadwayWorld; 28 lotteries rechecked against Playbill. Two tests had last week's facts built in and now follow the catalog's own date.</li>
               <li><strong>Rollback check:</strong> a real rollback was live in 1 minute 16 seconds, then restored (see section 5).</li>
+              <li><strong>What broke (Dec 6): Claude's picks silently replaced.</strong> In a run of the local Streamlit app, all three picks came from the safety net (the cheapest fits, with "Good for / Not for" from the catalog) instead of Claude. A one-call check found why: the prompt had grown to 31,051 tokens, and Claude used 1,263 of its 1,500-token answer budget on a good run, so a longer think cuts the answer off. Fix: a 4,000-token budget, and the app now says when any pick comes from the catalog instead of Claude (also sent to PostHog). A new offline check feeds it a cut-off reply. It also showed the real cost is about 7.5 cents a request, not 2.</li>
               <li><strong>Logs and errors:</strong> build logs in GitHub Actions; PostHog error tracking turned on for the live pages, so crashes in visitors' browsers are recorded (see section 5).</li>
               <li><strong>Keys:</strong> rechecked every commit, every branch and both live pages; no private keys (see section 5).</li>
             </ul>
