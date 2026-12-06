@@ -297,6 +297,18 @@
         }
       }
     }
+    // Shows they rated after seeing them: more like the ones they liked, fewer like the ones they didn't.
+    for (const l of ctx.ratedUp || []) {
+      const n = sharedTags(show, l).length;
+      if (n && l.title !== show.title) {
+        score += Math.min(n, 3) * 1.5;
+        reasons.push(`Like ${l.title}, which you liked (both ${joinList(sharedTags(show, l).slice(0, 2))})`);
+      }
+    }
+    for (const l of ctx.ratedDown || []) {
+      const n = sharedTags(show, l).length;
+      if (n && l.title !== show.title) score -= Math.min(n, 3) * 2;
+    }
     for (const a of ctx.avoided) {
       if (a.title === show.title) score -= 8;
       else score -= Math.min(sharedTags(show, a).length, 3) * 1.5;
@@ -312,12 +324,15 @@
   // Every "why" line ends with something only this show has (its tags and who it suits), so three picks
   // never read as the same sentence.
   function whyText(show, reasons) {
-    const picked = reasons.slice(0, 3);
+    // A reason tied to a show they named or rated comes right after the mood line, so it isn't cut.
+    const personal = (r) => r.startsWith("Similar to") || r.startsWith("Like ");
+    const ordered = reasons.filter((r, i) => i === 0 || personal(r)).concat(reasons.filter((r, i) => i > 0 && !personal(r)));
+    const picked = ordered.slice(0, 3);
     const tags = (show.tags || []).slice(0, 2), suits = (show.good_for || []).slice(0, 1);
     const own = tags.length ? `Known for: ${joinList(tags)}${suits.length ? `; suits ${suits[0]}` : ""}` :
       suits.length ? `Suits ${joinList(show.good_for.slice(0, 2))}` : "";
     // Keep what ties the pick to the person ("Matches your interest in…"); the generic who-line gives way.
-    if (own && !picked.some((r) => r.startsWith("Similar to"))) {
+    if (own && !picked.some(personal)) {
       const generic = picked.findIndex((r) => /^(Good for|Works)/.test(r));
       if (picked.length === 3 && generic >= 0) picked.splice(generic, 1);
       if (picked.length === 3) picked.pop();
@@ -494,11 +509,14 @@
 
   // ------------------------------------------------------------ the recommender
 
-  function prepare(shows, input) {
+  // allShows: the whole catalog, so shows they rated (often seen, so not in `shows`) can still be found.
+  function prepare(shows, input, allShows) {
     const ages = input.who === "kids" ? parseAges(input.kidsAges) : [];
     const limits = { maxPrice: input.maxPrice || null, kidsAges: ages, dealbreakers: input.dealbreakers || [], showType: input.showType || null,
       date: input.date || null, timeOfDay: input.date ? input.timeOfDay || null : null };
     const ctx = analyzeText(input.text, shows);
+    const byTitle = (list) => (list || []).map((t) => (allShows || shows).find((s) => s.title === t)).filter(Boolean);
+    ctx.ratedUp = byTitle(input.liked); ctx.ratedDown = byTitle(input.disliked);
     const eligible = shows.filter((s) => !violations(s, limits).length);
     const ranked = eligible
       .map((s) => ({ show: s, ...scoreShow(s, { ...input, kidsAges: input.kidsAges }, ctx) }))
@@ -548,12 +566,18 @@
 
   function recommendLocal(allShows, input, opts) {
     const shows = available(allShows, input);
-    const { limits, ctx, eligible, ranked, want } = prepare(shows, input);
+    const { limits, ctx, eligible, ranked, want } = prepare(shows, input, allShows);
     const wanted = (opts && opts.offset) || 0;
     const start = eligible.length > want && wanted > 0 ? wanted % eligible.length : 0;
     let slice = ranked.map((r, i) => ({ ...r, rank: i + 1 })).slice(start, start + want);
     if (slice.length < want && eligible.length > want)
       slice = slice.concat(ranked.slice(0, want - slice.length).map((r, i) => ({ ...r, rank: i + 1 })));
+    // A shared link reopens the sender's exact picks, as long as they still fit the shared answers.
+    if (opts && opts.pinned && opts.pinned.length) {
+      const numbered = ranked.map((r, i) => ({ ...r, rank: i + 1 }));
+      const pinned = opts.pinned.map((t) => numbered.find((r) => r.show.title === t)).filter(Boolean).slice(0, want);
+      slice = pinned.concat(numbered.filter((r) => !pinned.includes(r)).slice(0, want - pinned.length));
+    }
     const picks = slice.map((r) => ({ ...makePick(r.show, whyText(r.show, r.reasons), personalCaution(r.show, input, ctx, input.today), true), rank: r.rank }));
     const message = addNearMisses(picks, shows, limits, eligible.length);
     picks.forEach((p, i) => { if (!p.rank) p.rank = i + 1; });

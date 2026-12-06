@@ -379,6 +379,25 @@ const sloppyAi = async () =>
     assert.deepStrictEqual(R.inferAnswers("Nothing scary or too loud please.", T).rules, ["loud effects"]);
   });
 
+  check("ratings: a liked show pulls similar shows up; a disliked one pushes them down", () => {
+    const base = { today: "2026-12-05", who: "date", mood: "laugh", showType: null, maxPrice: 200, dealbreakers: [], text: "" };
+    const plain = R.recommendLocal(SHOWS, { ...base, exclude: ["Hamilton"] }).picks.map((p) => p.title);
+    const liked = R.recommendLocal(SHOWS, { ...base, exclude: ["Hamilton"], liked: ["Hamilton"] });
+    assert.notDeepStrictEqual(liked.picks.map((p) => p.title), plain);
+    assert.ok(liked.picks.some((p) => /Like Hamilton, which you liked/.test(p.why_it_fits)));
+    const top = R.recommendLocal(SHOWS, base).picks[0].title;
+    const down = R.recommendLocal(SHOWS, { ...base, exclude: [top], disliked: [top] }).picks.map((p) => p.title);
+    assert.ok(!down.includes(top));
+    assert.ok(R.recommendLocal(SHOWS, { ...base, liked: ["Not A Real Show"] }).picks.length === 3);
+  });
+  check("shared links: pinned picks reopen in order if they still fit, else the next best", () => {
+    const base = { today: "2026-12-05", who: "date", mood: "laugh", showType: null, maxPrice: 200, dealbreakers: [], text: "" };
+    const later = R.recommendLocal(SHOWS, base, { offset: 3 }).picks.map((p) => p.title);
+    assert.deepStrictEqual(R.recommendLocal(SHOWS, base, { pinned: later }).picks.map((p) => p.title), later);
+    const mixed = R.recommendLocal(SHOWS, { ...base, maxPrice: 60 }, { pinned: ["Hamilton", "Fake Show"] }).picks;
+    assert.ok(mixed.every((p) => p.title !== "Fake Show" && p.title !== "Hamilton") && mixed.length > 0);
+  });
+
   console.log(failures ? `\n${failures} check(s) failed.` : "\nAll web checks passed.");
   process.exit(failures ? 1 : 0);
 })();
