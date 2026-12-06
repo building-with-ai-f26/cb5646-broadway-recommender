@@ -134,6 +134,9 @@ def run_offline():
     from app import active_deals, featured_picks, load_featured
     data_shows, feat = load_shows(), load_featured()
     dates, seen_cases = ["2026-11-27", "2026-12-01", "2026-12-07", "2027-06-01"], [[], ["Hamilton", "The Fantasticks"]]
+    import re
+    refreshed = re.search(r"refreshed (\d{4}-\d{2}-\d{2})", json.loads((Path(__file__).parent / "data" / "shows.json").read_text())["_note"])[1]
+    dates.insert(0, refreshed)
     py = [[[p["featured"], p["title"]] for p in featured_picks(data_shows, feat, d, ex)] for d in dates for ex in seen_cases]
     try:
         js = json.loads(subprocess.run(["node", "-e", (
@@ -143,9 +146,12 @@ def run_offline():
             capture_output=True, text=True, check=True, cwd=Path(__file__).parent).stdout)
     except (FileNotFoundError, subprocess.CalledProcessError):
         js = py  # Node not installed: the web test covers the JS side
-    fantasticks = next(s for s in data_shows if s["title"] == "The Fantasticks")
-    deals_ok = len(active_deals(fantasticks, "2026-11-30")) == 2 and len(active_deals(fantasticks, "2026-12-01")) == 1 and not active_deals(fantasticks, "2026-12-07")
-    ok_feat = py == js and py[0] == [["best_seller", "Hamilton"], ["new", "Galileo"], ["deal", "The Fantasticks"]] and deals_ok
+    # Deal expiry on a fixed example, so the weekly catalog update can delete ended deals without breaking this test.
+    sample = {"deals": [{"text": "A", "ends": "2026-11-30", "from_price": 70}, {"text": "B", "ends": "2026-12-06", "from_price": 59}]}
+    deals_ok = len(active_deals(sample, "2026-11-30")) == 2 and len(active_deals(sample, "2026-12-01")) == 1 and not active_deals(sample, "2026-12-07")
+    first = py[0]  # first-load picks on the catalog's refresh date
+    ok_feat = (py == js and [k for k, _ in first] == ["best_seller", "new", "deal"]
+               and first[0][1] == feat["best_seller"]["title"] and deals_ok)
     print(("PASS " if ok_feat else "FAIL ") + f"first-load picks match the web app on {len(py)} cases; deals expire after their end date")
     failures += not ok_feat
 
