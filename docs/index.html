@@ -190,6 +190,12 @@
     .evidence .rubric td:nth-child(3)::before { content: "Fails: "; font-weight: 600; }
     .evidence .score td + td { white-space: normal; }
   }
+    figure.demo-video { margin: 16px 0 20px; }
+    figure.demo-video figcaption { margin-top: 8px; color: var(--muted); font-size: 0.95em; }
+    figure.demo-video details { margin-top: 10px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; background: var(--card); }
+    figure.demo-video summary { cursor: pointer; font-weight: 600; }
+    figure.demo-video ol.script { margin: 10px 0 2px; padding-left: 0; list-style: none; }
+    figure.demo-video ol.script li { margin: 6px 0; }
 </style>
 </head>
 <body>
@@ -201,6 +207,7 @@
       <p class="tagline">Broadway Concierge helps new and experienced theatergoers find the right show for their group, matched to their taste, budget and schedule, and flags ticket scams before they pay.</p>
       <div class="cta-row">
         <a class="btn" href="#live-demo" id="tryProduct">See the Product →</a>
+        <a class="btn btn-secondary" href="#demo-video">Watch the 2-Min Demo</a>
         <a class="btn btn-secondary" href="#evidence">Output Quality Evidence</a>
         <a class="btn btn-secondary" href="#prd">Read the Living PRD</a>
         <a class="btn btn-secondary" href="#build-log">Weekly Build Log</a>
@@ -215,6 +222,7 @@
         <strong>Demo:</strong> Two screenshots of the current web version (Nov 27). First, the page as it opens: a "Get picks made for you: 0 of 4 answered" line with the four questions and a Next question button, then "Popular right now · Not personalized yet" with three small cards (best seller, newest show, best deal), each with its price, a short description and any deal. Second, after choosing the "Date night, $150 max" example: the four required questions are filled in from the description and marked "From your description", and the result is three picks, each with a cover, status, what the show is about, any deal running now with its end date, the theater, price, runtime, ages, why it fits, a heads-up, a "Get tickets on the official site" button, an "Enter the lottery" link with the lottery price and provider (third and fourth screenshots, Nov 29), an "I've seen it" button, and an × in the corner to swap just that pick.<br />
         <strong>Try it:</strong> <a href="app/">web version of the show recommender</a> (36 shows running or in previews; catalog updated Dec 6, 2026). Pick an example or describe your night, check the four answers it fills in, and the picks update as you go.
       </p>
+      <p><strong>2-minute demo:</strong> the narrated walkthrough (problem, one full run of the live app, test and analytics evidence) has its own section: <a href="#demo-video">watch the 2-Minute Demo Video</a>.</p>
       <img src="app-first-load.png" alt="Broadway Concierge web version as it opens on Nov 27: the results column shows Get picks made for you, 0 of 4 answered, chips for Who is going, Mood, Musical or play and Price per ticket, and a Next question button; below, Popular right now, not personalized yet, with three small cards: Best seller Hamilton, $133 to $450; New on Broadway Galileo, $66 to $321; Deal right now The Fantasticks, $50 to $180, deal ends Dec 6" style="max-width:100%; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:12px;" />
       <img src="app-screenshot.png" alt="Broadway Concierge web version on Nov 27 after the Date night example: date night, cry, musical and under $150 are filled in from the description; 23 of 37 shows fit; three picks, Maybe Happy Ending, The Fantasticks and The Great Gatsby, each with a short description of the show, and The Fantasticks and The Great Gatsby with a green deals box listing TodayTix and Broadway Direct Black Friday sales and their end dates" style="max-width:100%; border:1px solid #e5e7eb; border-radius:8px;" />
       <div class="shots-2">
@@ -242,6 +250,34 @@
           <figcaption>Picks 2 and 3: the heads-ups are specific to each show (17+ with heavy profanity; 150 minutes, from $70), each with the cheaper lottery route.</figcaption>
         </figure>
       </div>
+    </section>
+
+    <!-- 2-MINUTE DEMO VIDEO -->
+    <section id="demo-video">
+      <h2>2-Minute Demo Video</h2>
+      <p>The problem, one complete run of the live app (describe the night, three picks, change your mind, swap, rate, share), then the test and analytics evidence. Every number in it comes from the catalog, the eval script or PostHog on Dec 6.</p>
+      <figure class="demo-video">
+        <video controls preload="metadata" playsinline poster="demo-video-poster.jpg" width="1920" height="1080" style="width:100%; height:auto; border:1px solid #e5e7eb; border-radius:8px; background:#1c1426;" aria-describedby="demo-video-script">
+          <source src="demo-video.mp4" type="video/mp4" />
+          Your browser can't play this video. <a href="demo-video.mp4">Download the 2-minute demo (MP4, 8.8 MB)</a>.
+        </video>
+        <figcaption><strong>Dec 6:</strong> narrated by me, with captions on screen, so it also works with the sound off. Filmed from the deployed build of the web app.</figcaption>
+        <details id="demo-video-script">
+          <summary>Demo script and narration (2:00)</summary>
+          <ol class="script">
+            <li><strong>0:00 · The problem.</strong> Picking a Broadway show for a group is hard: 36 shows, seats from $50 to $450, age limits, closing dates and lotteries, all on different sites.</li>
+            <li><strong>0:12 · The product.</strong> Broadway Concierge turns one sentence about your night into three shows that fit, with the facts you need to book.</li>
+            <li><strong>0:19 · Open the live app.</strong> The live app needs no account. It opens with this week&#x27;s best seller, the newest show and the best deal running now.</li>
+            <li><strong>0:27 · Describe the night.</strong> Describe the night in plain words: who&#x27;s going, the mood, the budget, the day. The four questions fill themselves in, marked &quot;From your description&quot;. Anything picked by hand stays.</li>
+            <li><strong>0:41 · Three picks.</strong> Three picks that fit every limit: 3 of 36 shows, with how many were ruled out and why. Each card says why it fits, plus a heads-up from the show&#x27;s own facts: 2h30 is long for an 8-year-old, and it ends around 4:30. Then book it: the official site, or enter the $45 lottery.</li>
+            <li><strong>1:02 · Change your mind.</strong> Add a sentence and the picks follow. At $100, only two shows still fit, and the app says so: the third is marked as a near miss.</li>
+            <li><strong>1:12 · Swap, seen it, share.</strong> Swap any single pick, mark shows you&#x27;ve seen (a thumbs up steers future picks), and share the three by text, email or link.</li>
+            <li><strong>1:23 · Test evidence.</strong> Every change is scored on the same 10 test requests against four rules. At first 1 of 10 passed every rule. Now 10 of 10. 57 automated checks and the scoring script run before each release.</li>
+            <li><strong>1:38 · Analytics and launch ops.</strong> PostHog tracks each step, never what people type: 139 sets of picks across 54 sessions so far, mostly our own testing. Crashes are tracked, and a bad release rolls back in 1 minute 16 seconds.</li>
+            <li><strong>1:52 · Try it.</strong> Try it on your phone: scan the code or open the link.</li>
+          </ol>
+        </details>
+      </figure>
     </section>
 
     <!-- OUTPUT QUALITY EVIDENCE -->
@@ -683,7 +719,7 @@ Secondary feature (built in the command-line prototype, not yet in the web app):
               <li><strong>Keys:</strong> rechecked every commit, every branch and both live pages; no private keys (see section 5).</li>
             </ul>
           </li>
-          <li><strong>2-Minute Video & Final Polish:</strong> Not started.</li>
+          <li><strong>2-Minute Video (Dec 6):</strong> a 2:00 narrated and captioned demo in its own section (linked from the top of the page and the Product Showcase), with its script: the problem, one complete run of the live app, the eval scorecard and test run, PostHog numbers and launch ops, and a QR code to the app. Filmed from the deployed build of the web app; every number in it comes from the catalog, the eval script or PostHog on Dec 6.</li>
           <li><strong>Cost & time this week:</strong> $21.78 · 4 hours. The $21.78 is the monthly Claude subscription. No Claude API calls: every test, the eval and the rollback drill used the built-in ranker or a fake Claude. Cumulative spend: $49.56.</li>
         </ul>
       </div>
