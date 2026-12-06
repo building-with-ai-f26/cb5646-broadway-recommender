@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OgXa8De63T2pHio5Tg80Kagzn2lAvxBwKRukCcTz7lI=' 'sha256-0cdxVyoEwEggwxP8a8EmgFffjVnf0tJ0/VPOk+gcAfw=' 'sha256-k+QLgx+BVgJ0D8GCv49gisiRP3ErVHam7fhl5uWyuqo=' https://us-assets.i.posthog.com; connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OgXa8De63T2pHio5Tg80Kagzn2lAvxBwKRukCcTz7lI=' 'sha256-6ic/YF1J2H+I0holkSwiK+iaxJrp0401+HWGqj7nC8s=' 'sha256-gogLjtu5h8bPe4cJ12t4DXbQUO+hGcv5bWKBQn8Rt40=' https://us-assets.i.posthog.com; connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Broadway Concierge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -124,16 +124,16 @@ button.line:hover { background: var(--accent-soft); }
 .notice { padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--tint); font-size: .95rem; }
 .notice.warn { background: var(--standby-soft); border-color: var(--standby); }
 
-.show { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 22px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 2px rgba(10, 20, 40, .06), 0 8px 24px rgba(10, 20, 40, .07); }
+.show { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 20px; padding: 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 2px rgba(10, 20, 40, .06), 0 8px 24px rgba(10, 20, 40, .07); }
 .cover { display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: 0; overflow: hidden; background: #0b1220; }
 .cover svg, .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.info { display: grid; gap: 12px; align-content: start; min-width: 0; }
-.info h3 { font-size: clamp(1.5rem, 1.6vw + 1rem, 2rem); line-height: 1.12; overflow-wrap: anywhere; }
+.info { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.info h3 { font-size: clamp(1.4rem, 1.4vw + .95rem, 1.85rem); line-height: 1.12; overflow-wrap: anywhere; }
 .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-.status { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 4px 12px 4px 10px; border-radius: 999px; font-weight: 700; font-size: .92rem; border: 1px solid currentColor; }
+.status { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 3px 11px 3px 9px; border-radius: 999px; font-weight: 700; font-size: .88rem; border: 1px solid currentColor; }
 .status.go { color: var(--go); background: var(--go-soft); } .status.standby { color: var(--standby); background: var(--standby-soft); }
 .fine, .notice, .hint, .foot, .why p, .heads p { text-wrap: pretty; }
-.chip { padding: 2px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--tint); font-size: .88rem; font-weight: 500; }
+.chip { padding: 2px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--tint); font-size: .85rem; font-weight: 500; }
 .chip.rush { color: var(--go); border-color: var(--go); background: var(--go-soft); font-weight: 600; }
 .chip.soon { color: var(--standby); border-color: var(--standby); background: var(--standby-soft); font-weight: 600; }
 .fine { color: var(--muted); font-size: .86rem; }
@@ -144,21 +144,21 @@ button.line:hover { background: var(--accent-soft); }
 #todWrap { margin-top: 14px; }
 .label.sub { display: block; font-size: .95rem; margin-bottom: 8px; }
 .chip.when { color: var(--ink); border-color: var(--ink); font-weight: 600; }
-.official { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 18px; margin-top: 4px; border: 2px solid var(--accent); border-radius: 999px; color: var(--accent); font-weight: 700; text-decoration: none; text-align: center; }
+.official { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 45px; padding: 8px 17px; margin-top: 3px; font-size: .98rem; border: 2px solid var(--accent); border-radius: 999px; color: var(--accent); font-weight: 700; text-decoration: none; text-align: center; }
 .official:hover { background: var(--accent); color: var(--accent-ink); }
 .official:focus-visible { outline: 3px solid var(--gold, #e0a01a); outline-offset: 2px; }
 .official small { font-weight: 500; opacity: .85; }
 .show { position: relative; }
 .show h3 { padding-right: 40px; }
-.swap { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
-.swap svg { width: 20px; height: 20px; }
+.swap { position: absolute; top: 7px; right: 7px; width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
+.swap svg { width: 19px; height: 19px; }
 .swap:hover { background: var(--tint); color: var(--ink); }
 .swap:focus-visible, .seenbtn:focus-visible, .seenchip button:focus-visible, .toast button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
-.lotto { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--go); font-weight: 700; text-underline-offset: 3px; }
+.card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 17px; }
+.lotto { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; font-size: .96rem; color: var(--go); font-weight: 700; text-underline-offset: 3px; }
 .lotto svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .lotto small { font-weight: 500; color: var(--muted); }
-.seenbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; background: none; border: 0; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: .18em; }
+.seenbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 4px; font-size: .96rem; background: none; border: 0; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: .18em; }
 .seenbtn:hover { color: var(--ink); }
 .show.fresh { animation: freshIn .5s ease-out; }
 @keyframes freshIn { from { opacity: 0; transform: translateY(6px); box-shadow: 0 0 0 3px var(--bulb); } to { opacity: 1; transform: none; } }
@@ -212,21 +212,22 @@ button.line:hover { background: var(--accent-soft); }
 .foot { color: var(--muted); font-size: .88rem; max-width: 62ch; }
 
 /* card details */
-.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; padding: 14px 0; border-block: 1px solid var(--line); }
-.fact dt { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .84rem; font-weight: 600; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 19px; padding: 12px 0; border-block: 1px solid var(--line); }
+.fact dt { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .82rem; font-weight: 600; }
 .fact dt svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.fact dd { margin: 3px 0 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
-.fact.price dd { font: 700 1.6rem/1.05 var(--font-display); color: var(--accent); font-variant-numeric: lining-nums tabular-nums; }
-.why h4, .heads h4 { margin: 0; font: 700 1.05rem/1.3 var(--font-display); }
+.fact dd { margin: 3px 0 0; font-size: .98rem; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.fact.price dd { font: 700 1.48rem/1.05 var(--font-display); color: var(--accent); font-variant-numeric: lining-nums tabular-nums; }
+.why h4, .heads h4 { margin: 0; font: 700 1rem/1.3 var(--font-display); }
+.why p, .heads p { font-size: .98rem; line-height: 1.42; }
 .why p { margin: 2px 0 0; }
-.heads { display: flex; gap: 10px; padding: 10px 12px; background: var(--standby-soft); }
-.heads svg { width: 20px; height: 20px; flex: none; margin-top: 2px; fill: none; stroke: var(--standby); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.heads { display: flex; gap: 9px; padding: 9px 11px; background: var(--standby-soft); }
+.heads svg { width: 19px; height: 19px; flex: none; margin-top: 2px; fill: none; stroke: var(--standby); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .heads p { margin: 2px 0 0; }
 .chip.genre { background: transparent; }
 .status.feat { color: var(--accent); background: var(--accent-soft); }
-.about { margin: 0; font-size: 1rem; line-height: 1.45; text-wrap: pretty; }
-.deals { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--go); border-radius: 10px; background: var(--go-soft); }
-.deals h4 { margin: 0; display: flex; align-items: center; gap: 6px; color: var(--go); font: 700 .92rem/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .04em; }
+.about { margin: 0; font-size: .98rem; line-height: 1.44; text-wrap: pretty; }
+.deals { display: grid; gap: 5px; padding: 9px 11px; font-size: .96rem; border: 1px solid var(--go); border-radius: 10px; background: var(--go-soft); }
+.deals h4 { margin: 0; display: flex; align-items: center; gap: 6px; color: var(--go); font: 700 .87rem/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .04em; }
 .deals h4 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .deals p { margin: 0; text-wrap: pretty; }
 .deals .ends { font-weight: 700; white-space: nowrap; }
@@ -290,7 +291,7 @@ button.line:hover { background: var(--accent-soft); }
 
 /* phone: cover shrinks beside the text */
 @media (max-width: 600px) {
-  .show { grid-template-columns: 104px minmax(0, 1fr); gap: 10px 14px; padding: 12px; align-items: start; }
+  .show { grid-template-columns: 96px minmax(0, 1fr); gap: 9px 13px; padding: 11px; align-items: start; }
   .info { display: contents; }
   .cover { grid-column: 1; grid-row: 1 / span 2; }
   .info > h3, .info > .tags { grid-column: 2; }
@@ -790,17 +791,28 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
 
   // Every "why" line ends with something only this show has (its tags and who it suits), so three picks
   // never read as the same sentence.
-  function whyText(show, reasons) {
-    // A reason tied to a show they named or rated comes right after the mood line, so it isn't cut.
+  // "Why it fits", about two lines: the mood line, the reason tied to what they said, then what the show is
+  // known for and who it suits ("Delivers the wow factor. Matches your interest in big spectacle. Known for:
+  // family-friendly and funny; suits families with young kids."). A show they liked or named is described by
+  // what the two share ("Spectacle and romance, like The Great Gatsby"), never as "because you liked…".
+  const cleanTag = (t) => String(t).replace("new/original", "original").replace(/-heavy$/, "");
+  const capFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  function whyText(show, reasons, input) {
     const personal = (r) => r.startsWith("Similar to") || r.startsWith("Like ");
+    const rephrase = (r) => {
+      if (!personal(r)) return r;
+      const m = r.match(/^(?:Like|Similar to) (.+?)(?:, which you liked)? \((?:both|shares) (.+)\)$/);
+      return m ? `${capFirst(m[2].split(" and ").map(cleanTag).join(" and "))}, like ${m[1]}` : r;
+    };
+    // The mood line first, then a reason tied to a show they named or rated, so it isn't cut.
     const ordered = reasons.filter((r, i) => i === 0 || personal(r)).concat(reasons.filter((r, i) => i > 0 && !personal(r)));
-    const picked = ordered.slice(0, 3);
+    const picked = ordered.slice(0, 3).map(rephrase);
     const tags = (show.tags || []).slice(0, 2), suits = (show.good_for || []).slice(0, 1);
     const own = tags.length ? `Known for: ${joinList(tags)}${suits.length ? `; suits ${suits[0]}` : ""}` :
       suits.length ? `Suits ${joinList(show.good_for.slice(0, 2))}` : "";
-    // Keep what ties the pick to the person ("Matches your interest in…"); the generic who-line gives way.
-    if (own && !picked.some(personal)) {
-      const generic = picked.findIndex((r) => /^(Good for|Works)/.test(r));
+    // Keep what ties the pick to the person; the generic who-line and budget line give way to "Known for".
+    if (own && !ordered.slice(0, 3).some(personal)) {
+      const generic = picked.findIndex((r) => /^(Good for|Works|Comfortably)/.test(r));
       if (picked.length === 3 && generic >= 0) picked.splice(generic, 1);
       if (picked.length === 3) picked.pop();
       picked.push(own);
@@ -849,7 +861,7 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
   // The heads-up on a full-fit pick: the one or two facts about this show that matter most for this person
   // (kids' ages, budget, the night they picked, first show, what they said they'd rather avoid), most
   // important first. Falls back to the catalog caution when nothing personal applies.
-  function personalCaution(show, input, ctx, today) {
+  function cautionOptions(show, input, ctx, today) {
     today = today || todayIso();
     const out = [];
     const add = (weight, text) => out.push({ weight, text });
@@ -859,50 +871,60 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
     const addMin = (hhmm, mins) => { const [h, m] = hhmm.split(":").map(Number), t = h * 60 + m + mins; return `${String(Math.floor(t / 60) % 24).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
 
     // Things they told us they'd rather avoid.
-    for (const t of (ctx && ctx.dislikes) || []) if (hasTag(show, t.tags)) add(10, `It has some ${t.name.replace(/ shows$/, "")} elements, which you said you'd rather avoid.`);
+    for (const t of (ctx && ctx.dislikes) || []) if (hasTag(show, t.tags)) add(10, `Has some ${t.name.replace(/ shows$/, "")} moments, which you wanted to avoid.`);
     // Kids: age guidance and content.
     if (kids && youngest < 99) {
       const min = minAge(show);
-      if (min && youngest - min <= 1) add(9, `Recommended for ${min}+, so your ${youngest}-year-old is at the youngest end.`);
-      if (warn.length) add(8, `Content to know for a ${youngest}-year-old: ${joinList(warn.slice(0, 2))}.`);
+      if (min && youngest - min <= 1) add(9, `Best for ${min}+, so your ${youngest}-year-old is at the young end.`);
+      if (warn.length) add(8, `For a ${youngest}-year-old, note: ${joinList(warn.slice(0, 2))}.`);
       if (show.runtime_min >= 140 || (youngest < 8 && show.runtime_min >= 120))
-        add(7, `It runs ${runtimeText(show)}, a long sit for a ${youngest}-year-old.`);
-    } else if (kids && warn.length) add(7, `Content to know with kids along: ${joinList(warn.slice(0, 2))}.`);
+        add(7, `Runs ${runtimeText(show)}: long for a ${youngest}-year-old.`);
+    } else if (kids && warn.length) add(7, `With kids along, note: ${joinList(warn.slice(0, 2))}.`);
     // Grown-up company: content worth knowing in mixed company.
     if (!kids && input.who === "family" && warn.some((w) => /sexual|profan|language|crude|innuendo|bawdy/.test(w)))
-      add(6, `Has ${joinList(warn.filter((w) => /sexual|profan|language|crude|innuendo|bawdy/.test(w)).slice(0, 2))}, worth knowing with family along.`);
+      add(6, `Has ${joinList(warn.filter((w) => /sexual|profan|language|crude|innuendo|bawdy/.test(w)).slice(0, 2))}: worth knowing with family.`);
     // The night they picked: when it lets out.
     if (input.date) {
       const times = timesOn(show, input.date, input.timeOfDay || null);
       if (times.length) {
         const t = times[times.length === 1 ? 0 : (input.timeOfDay === "matinee" ? 0 : times.length - 1)];
-        add(kids ? 7 : 5, `On ${fmtDay(input.date)} the ${fmtTime(t)} show lets out around ${fmtTime(addMin(t, show.runtime_min))}${timesOn(show, input.date, null).length === 1 ? " (the only performance that day)" : ""}.`);
+        add(kids ? 7 : 5, `${fmtDay(input.date)}: the ${fmtTime(t)} show ends around ${fmtTime(addMin(t, show.runtime_min))}${timesOn(show, input.date, null).length === 1 ? " (its only show that day)" : ""}.`);
       }
     }
     // Money: close to their limit, or a cheaper way in.
     const lotto = show.lottery && show.lottery.price;
     if (input.maxPrice && show.price_low >= input.maxPrice * 0.75)
-      add(7, `Cheapest seats are about $${show.price_low}, close to your $${input.maxPrice} max${lotto && lotto < show.price_low ? `; the $${lotto} lottery is a cheaper way in` : ""}.`);
-    else if (!input.maxPrice && show.price_high >= 300) add(3, `Good seats can run up to $${show.price_high}.`);
+      add(7, `Cheapest seats are about $${show.price_low}, near your $${input.maxPrice} cap${lotto && lotto < show.price_low ? `; try the $${lotto} lottery` : ""}.`);
+    else if (!input.maxPrice && show.price_high >= 300) add(3, `Good seats run up to $${show.price_high}.`);
     // Timing: previews and closing.
     if (show.status === "previews" && show.opens && when < show.opens)
-      add(6, `Still in previews until ${fmtDay(show.opens)}: reviews aren't out yet and the show can still change.`);
+      add(6, `In previews until ${fmtDay(show.opens)}: no reviews yet.`);
     if (show.closes) {
       const days = (Date.parse(show.closes) - Date.parse(when)) / 86400000;
-      if (days >= 0 && days <= 28) add(8, `It closes ${fmtDay(show.closes)}, so book soon.`);
+      if (days >= 0 && days <= 28) add(8, `Closes ${fmtDay(show.closes)}: book soon.`);
     }
     // First Broadway show.
     if (input.firstShow === true && !show.first_timer)
-      add(6, `Not the easiest first show${(show.not_for || []).length ? `: not ideal for ${show.not_for[0]}` : ""}.`);
-    if (!show.intermission && show.runtime_min >= 100) add(4, `It runs ${runtimeText(show).replace(", no intermission", "")} straight through, with no intermission.`);
+      add(6, `A harder first show${(show.not_for || []).length ? `: not ideal for ${show.not_for[0]}` : ""}.`);
+    if (!show.intermission && show.runtime_min >= 100) add(4, `Runs ${runtimeText(show).replace(", no intermission", "")} with no intermission.`);
     // Current catalog notes (sightlines, limited runs), then who it isn't for.
     const note = currentNote(show.note, today).replace(/^Very new\.\s*/, "");
-    if (note) add(5, note);
-    if ((show.not_for || []).length) add(2, `Not ideal for ${joinList(show.not_for.slice(0, 2))}.`);
-    if (!kids && warn.length) add(2, `Content notes: ${joinList(warn.slice(0, 3))}.`);
+    if (note) add(5, note.split(/(?<=\.)\s+/)[0]);
+    const notFor = (show.not_for || []).filter((n) => kids || !/\bkids?\b|children/i.test(n)); // "young kids" only matters if kids are coming
+    if (notFor.length) add(2, `Not ideal for ${notFor[0]}.`);
+    if (!kids && warn.length) add(2.5, `Content: ${joinList(warn.slice(0, 2))}.`);
 
-    const picked = out.sort((a, b) => b.weight - a.weight).slice(0, 2).map((x) => x.text);
-    return picked.join(" ") || cautionText(show, today);
+    return out.sort((a, b) => b.weight - a.weight).map((x) => x.text);
+  }
+  // The heads-up on a full-fit pick: the two facts that matter most for this person, about two lines.
+  // `used` holds the heads-ups already on the other cards, so two cards never open with the same fact.
+  function personalCaution(show, input, ctx, today, used) {
+    const options = cautionOptions(show, input, ctx, today);
+    if (!options.length) return cautionText(show, today);
+    const first = options.find((t) => !(used && used.has(t))) || options[0];
+    const second = options.find((t) => t !== first);
+    if (used) used.add(first);
+    return second ? `${first} ${second}` : first;
   }
 
   /** Add the performance times on the chosen date to each pick (for the card). */
@@ -1045,7 +1067,11 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
       const pinned = opts.pinned.map((t) => numbered.find((r) => r.show.title === t)).filter(Boolean).slice(0, want);
       slice = pinned.concat(numbered.filter((r) => !pinned.includes(r)).slice(0, want - pinned.length));
     }
-    const picks = slice.map((r) => ({ ...makePick(r.show, whyText(r.show, r.reasons), personalCaution(r.show, input, ctx, input.today), true), rank: r.rank }));
+    const usedCautions = new Set();
+    const picks = slice.map((r) => {
+      const caution = personalCaution(r.show, input, ctx, input.today, usedCautions);
+      return { ...makePick(r.show, whyText(r.show, r.reasons, input), caution, true), rank: r.rank };
+    });
     const message = addNearMisses(picks, shows, limits, eligible.length);
     picks.forEach((p, i) => { if (!p.rank) p.rank = i + 1; });
     withTimes(picks, shows, input);
@@ -1122,7 +1148,7 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
     for (const r of prepared.ranked) {
       if (picks.length >= prepared.want) break;
       if (!picks.some((q) => q.title === r.show.title))
-        picks.push(makePick(r.show, whyText(r.show, r.reasons), cautionText(r.show), true));
+        picks.push(makePick(r.show, whyText(r.show, r.reasons, input), cautionText(r.show), true));
     }
     for (const p of picks) if (!p.why_it_fits) p.why_it_fits = "Good for: " + (byTitle[p.title].good_for || []).join(", ") + ".";
     for (const p of picks) if (!p.caution) p.caution = cautionText(byTitle[p.title]);
@@ -1811,9 +1837,10 @@ const POSTHOG = {"token":"phc_kUeY6SQddEZSftHjWuX2XWQpKrHHY2fuACr8YcDN36wc","hos
     fact("people", "Best for", String(p.age).replace(/^Best /, "Ages "));
     info.append(facts);
 
-    const why = el("section", "why"); why.append(el("h4", "", p.featured ? "Why it's here" : "Why it fits"), el("p", "", p.why_it_fits)); info.append(why);
+    const nb = (t) => String(t || "").replace(/(\d+)-year-old/g, "$1\u2011year\u2011old"); // no line break inside "6-year-old"
+    const why = el("section", "why"); why.append(el("h4", "", p.featured ? "Why it's here" : "Why it fits"), el("p", "", nb(p.why_it_fits))); info.append(why);
     const heads = el("div", "heads"); heads.innerHTML = fiSvg("alert");
-    const hb = el("div"); hb.append(el("h4", "", "Heads up"), el("p", "", p.caution)); heads.append(hb); info.append(heads);
+    const hb = el("div"); hb.append(el("h4", "", "Heads up"), el("p", "", nb(p.caution))); heads.append(hb); info.append(heads);
     // The call to action comes last: the person has read why it fits and the heads-up, and is ready to act.
     const actions = el("div", "card-actions");
     if (p.official_url) {

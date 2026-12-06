@@ -323,17 +323,28 @@
 
   // Every "why" line ends with something only this show has (its tags and who it suits), so three picks
   // never read as the same sentence.
-  function whyText(show, reasons) {
-    // A reason tied to a show they named or rated comes right after the mood line, so it isn't cut.
+  // "Why it fits", about two lines: the mood line, the reason tied to what they said, then what the show is
+  // known for and who it suits ("Delivers the wow factor. Matches your interest in big spectacle. Known for:
+  // family-friendly and funny; suits families with young kids."). A show they liked or named is described by
+  // what the two share ("Spectacle and romance, like The Great Gatsby"), never as "because you liked…".
+  const cleanTag = (t) => String(t).replace("new/original", "original").replace(/-heavy$/, "");
+  const capFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  function whyText(show, reasons, input) {
     const personal = (r) => r.startsWith("Similar to") || r.startsWith("Like ");
+    const rephrase = (r) => {
+      if (!personal(r)) return r;
+      const m = r.match(/^(?:Like|Similar to) (.+?)(?:, which you liked)? \((?:both|shares) (.+)\)$/);
+      return m ? `${capFirst(m[2].split(" and ").map(cleanTag).join(" and "))}, like ${m[1]}` : r;
+    };
+    // The mood line first, then a reason tied to a show they named or rated, so it isn't cut.
     const ordered = reasons.filter((r, i) => i === 0 || personal(r)).concat(reasons.filter((r, i) => i > 0 && !personal(r)));
-    const picked = ordered.slice(0, 3);
+    const picked = ordered.slice(0, 3).map(rephrase);
     const tags = (show.tags || []).slice(0, 2), suits = (show.good_for || []).slice(0, 1);
     const own = tags.length ? `Known for: ${joinList(tags)}${suits.length ? `; suits ${suits[0]}` : ""}` :
       suits.length ? `Suits ${joinList(show.good_for.slice(0, 2))}` : "";
-    // Keep what ties the pick to the person ("Matches your interest in…"); the generic who-line gives way.
-    if (own && !picked.some(personal)) {
-      const generic = picked.findIndex((r) => /^(Good for|Works)/.test(r));
+    // Keep what ties the pick to the person; the generic who-line and budget line give way to "Known for".
+    if (own && !ordered.slice(0, 3).some(personal)) {
+      const generic = picked.findIndex((r) => /^(Good for|Works|Comfortably)/.test(r));
       if (picked.length === 3 && generic >= 0) picked.splice(generic, 1);
       if (picked.length === 3) picked.pop();
       picked.push(own);
@@ -382,7 +393,7 @@
   // The heads-up on a full-fit pick: the one or two facts about this show that matter most for this person
   // (kids' ages, budget, the night they picked, first show, what they said they'd rather avoid), most
   // important first. Falls back to the catalog caution when nothing personal applies.
-  function personalCaution(show, input, ctx, today) {
+  function cautionOptions(show, input, ctx, today) {
     today = today || todayIso();
     const out = [];
     const add = (weight, text) => out.push({ weight, text });
@@ -392,50 +403,60 @@
     const addMin = (hhmm, mins) => { const [h, m] = hhmm.split(":").map(Number), t = h * 60 + m + mins; return `${String(Math.floor(t / 60) % 24).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
 
     // Things they told us they'd rather avoid.
-    for (const t of (ctx && ctx.dislikes) || []) if (hasTag(show, t.tags)) add(10, `It has some ${t.name.replace(/ shows$/, "")} elements, which you said you'd rather avoid.`);
+    for (const t of (ctx && ctx.dislikes) || []) if (hasTag(show, t.tags)) add(10, `Has some ${t.name.replace(/ shows$/, "")} moments, which you wanted to avoid.`);
     // Kids: age guidance and content.
     if (kids && youngest < 99) {
       const min = minAge(show);
-      if (min && youngest - min <= 1) add(9, `Recommended for ${min}+, so your ${youngest}-year-old is at the youngest end.`);
-      if (warn.length) add(8, `Content to know for a ${youngest}-year-old: ${joinList(warn.slice(0, 2))}.`);
+      if (min && youngest - min <= 1) add(9, `Best for ${min}+, so your ${youngest}-year-old is at the young end.`);
+      if (warn.length) add(8, `For a ${youngest}-year-old, note: ${joinList(warn.slice(0, 2))}.`);
       if (show.runtime_min >= 140 || (youngest < 8 && show.runtime_min >= 120))
-        add(7, `It runs ${runtimeText(show)}, a long sit for a ${youngest}-year-old.`);
-    } else if (kids && warn.length) add(7, `Content to know with kids along: ${joinList(warn.slice(0, 2))}.`);
+        add(7, `Runs ${runtimeText(show)}: long for a ${youngest}-year-old.`);
+    } else if (kids && warn.length) add(7, `With kids along, note: ${joinList(warn.slice(0, 2))}.`);
     // Grown-up company: content worth knowing in mixed company.
     if (!kids && input.who === "family" && warn.some((w) => /sexual|profan|language|crude|innuendo|bawdy/.test(w)))
-      add(6, `Has ${joinList(warn.filter((w) => /sexual|profan|language|crude|innuendo|bawdy/.test(w)).slice(0, 2))}, worth knowing with family along.`);
+      add(6, `Has ${joinList(warn.filter((w) => /sexual|profan|language|crude|innuendo|bawdy/.test(w)).slice(0, 2))}: worth knowing with family.`);
     // The night they picked: when it lets out.
     if (input.date) {
       const times = timesOn(show, input.date, input.timeOfDay || null);
       if (times.length) {
         const t = times[times.length === 1 ? 0 : (input.timeOfDay === "matinee" ? 0 : times.length - 1)];
-        add(kids ? 7 : 5, `On ${fmtDay(input.date)} the ${fmtTime(t)} show lets out around ${fmtTime(addMin(t, show.runtime_min))}${timesOn(show, input.date, null).length === 1 ? " (the only performance that day)" : ""}.`);
+        add(kids ? 7 : 5, `${fmtDay(input.date)}: the ${fmtTime(t)} show ends around ${fmtTime(addMin(t, show.runtime_min))}${timesOn(show, input.date, null).length === 1 ? " (its only show that day)" : ""}.`);
       }
     }
     // Money: close to their limit, or a cheaper way in.
     const lotto = show.lottery && show.lottery.price;
     if (input.maxPrice && show.price_low >= input.maxPrice * 0.75)
-      add(7, `Cheapest seats are about $${show.price_low}, close to your $${input.maxPrice} max${lotto && lotto < show.price_low ? `; the $${lotto} lottery is a cheaper way in` : ""}.`);
-    else if (!input.maxPrice && show.price_high >= 300) add(3, `Good seats can run up to $${show.price_high}.`);
+      add(7, `Cheapest seats are about $${show.price_low}, near your $${input.maxPrice} cap${lotto && lotto < show.price_low ? `; try the $${lotto} lottery` : ""}.`);
+    else if (!input.maxPrice && show.price_high >= 300) add(3, `Good seats run up to $${show.price_high}.`);
     // Timing: previews and closing.
     if (show.status === "previews" && show.opens && when < show.opens)
-      add(6, `Still in previews until ${fmtDay(show.opens)}: reviews aren't out yet and the show can still change.`);
+      add(6, `In previews until ${fmtDay(show.opens)}: no reviews yet.`);
     if (show.closes) {
       const days = (Date.parse(show.closes) - Date.parse(when)) / 86400000;
-      if (days >= 0 && days <= 28) add(8, `It closes ${fmtDay(show.closes)}, so book soon.`);
+      if (days >= 0 && days <= 28) add(8, `Closes ${fmtDay(show.closes)}: book soon.`);
     }
     // First Broadway show.
     if (input.firstShow === true && !show.first_timer)
-      add(6, `Not the easiest first show${(show.not_for || []).length ? `: not ideal for ${show.not_for[0]}` : ""}.`);
-    if (!show.intermission && show.runtime_min >= 100) add(4, `It runs ${runtimeText(show).replace(", no intermission", "")} straight through, with no intermission.`);
+      add(6, `A harder first show${(show.not_for || []).length ? `: not ideal for ${show.not_for[0]}` : ""}.`);
+    if (!show.intermission && show.runtime_min >= 100) add(4, `Runs ${runtimeText(show).replace(", no intermission", "")} with no intermission.`);
     // Current catalog notes (sightlines, limited runs), then who it isn't for.
     const note = currentNote(show.note, today).replace(/^Very new\.\s*/, "");
-    if (note) add(5, note);
-    if ((show.not_for || []).length) add(2, `Not ideal for ${joinList(show.not_for.slice(0, 2))}.`);
-    if (!kids && warn.length) add(2, `Content notes: ${joinList(warn.slice(0, 3))}.`);
+    if (note) add(5, note.split(/(?<=\.)\s+/)[0]);
+    const notFor = (show.not_for || []).filter((n) => kids || !/\bkids?\b|children/i.test(n)); // "young kids" only matters if kids are coming
+    if (notFor.length) add(2, `Not ideal for ${notFor[0]}.`);
+    if (!kids && warn.length) add(2.5, `Content: ${joinList(warn.slice(0, 2))}.`);
 
-    const picked = out.sort((a, b) => b.weight - a.weight).slice(0, 2).map((x) => x.text);
-    return picked.join(" ") || cautionText(show, today);
+    return out.sort((a, b) => b.weight - a.weight).map((x) => x.text);
+  }
+  // The heads-up on a full-fit pick: the two facts that matter most for this person, about two lines.
+  // `used` holds the heads-ups already on the other cards, so two cards never open with the same fact.
+  function personalCaution(show, input, ctx, today, used) {
+    const options = cautionOptions(show, input, ctx, today);
+    if (!options.length) return cautionText(show, today);
+    const first = options.find((t) => !(used && used.has(t))) || options[0];
+    const second = options.find((t) => t !== first);
+    if (used) used.add(first);
+    return second ? `${first} ${second}` : first;
   }
 
   /** Add the performance times on the chosen date to each pick (for the card). */
@@ -578,7 +599,11 @@
       const pinned = opts.pinned.map((t) => numbered.find((r) => r.show.title === t)).filter(Boolean).slice(0, want);
       slice = pinned.concat(numbered.filter((r) => !pinned.includes(r)).slice(0, want - pinned.length));
     }
-    const picks = slice.map((r) => ({ ...makePick(r.show, whyText(r.show, r.reasons), personalCaution(r.show, input, ctx, input.today), true), rank: r.rank }));
+    const usedCautions = new Set();
+    const picks = slice.map((r) => {
+      const caution = personalCaution(r.show, input, ctx, input.today, usedCautions);
+      return { ...makePick(r.show, whyText(r.show, r.reasons, input), caution, true), rank: r.rank };
+    });
     const message = addNearMisses(picks, shows, limits, eligible.length);
     picks.forEach((p, i) => { if (!p.rank) p.rank = i + 1; });
     withTimes(picks, shows, input);
@@ -655,7 +680,7 @@
     for (const r of prepared.ranked) {
       if (picks.length >= prepared.want) break;
       if (!picks.some((q) => q.title === r.show.title))
-        picks.push(makePick(r.show, whyText(r.show, r.reasons), cautionText(r.show), true));
+        picks.push(makePick(r.show, whyText(r.show, r.reasons, input), cautionText(r.show), true));
     }
     for (const p of picks) if (!p.why_it_fits) p.why_it_fits = "Good for: " + (byTitle[p.title].good_for || []).join(", ") + ".";
     for (const p of picks) if (!p.caution) p.caution = cautionText(byTitle[p.title]);

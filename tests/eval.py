@@ -38,7 +38,8 @@ MOOD_WORDS = {"cry": ["move", "emotional", "cry", "heart"], "laugh": ["laugh", "
               "be wowed": ["wow", "spectacle", "dazzl"], "sing along": ["sing", "song", "hits"], "surprise": ["surpris"]}
 CONCRETE = re.compile(r"\d+\s*(h|m|min)|intermission|loud|strobe|content|language|sexual|violence|death|crude|"
                       r"\$\d|price|clos|ages?\b|\d+\+|preview|sell|lottery|rush|long|scary|horror|dark|"
-                      r"doesn't fit|not ideal|light comedy|mature|swear|smok|fog|gun|limited run|sound effects|audience participation", re.I)
+                      r"doesn't fit|not ideal|light comedy|mature|swear|smok|fog|gun|limited run|sound effects|audience participation|"
+                      r"innuendo|\b\d{1,2}(:\d\d)?\s*(AM|PM)\b", re.I)  # Dec 6: end times and innuendo are concrete too
 # A date is stale only when the sentence says something is still to come or still on sale: "through Nov 22", "scheduled to open Nov 9".
 DATE_IN_TEXT = re.compile(r"\b(through|until|to open|opens|open on|on sale)\s+(?:on\s+)?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{1,2}), (\d{4})", re.I)
 MONTHS = {m: i for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}

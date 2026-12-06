@@ -124,16 +124,16 @@ button.line:hover { background: var(--accent-soft); }
 .notice { padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--tint); font-size: .95rem; }
 .notice.warn { background: var(--standby-soft); border-color: var(--standby); }
 
-.show { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 22px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 2px rgba(10, 20, 40, .06), 0 8px 24px rgba(10, 20, 40, .07); }
+.show { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 20px; padding: 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 2px rgba(10, 20, 40, .06), 0 8px 24px rgba(10, 20, 40, .07); }
 .cover { display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: 0; overflow: hidden; background: #0b1220; }
 .cover svg, .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.info { display: grid; gap: 12px; align-content: start; min-width: 0; }
-.info h3 { font-size: clamp(1.5rem, 1.6vw + 1rem, 2rem); line-height: 1.12; overflow-wrap: anywhere; }
+.info { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.info h3 { font-size: clamp(1.4rem, 1.4vw + .95rem, 1.85rem); line-height: 1.12; overflow-wrap: anywhere; }
 .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-.status { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 4px 12px 4px 10px; border-radius: 999px; font-weight: 700; font-size: .92rem; border: 1px solid currentColor; }
+.status { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 3px 11px 3px 9px; border-radius: 999px; font-weight: 700; font-size: .88rem; border: 1px solid currentColor; }
 .status.go { color: var(--go); background: var(--go-soft); } .status.standby { color: var(--standby); background: var(--standby-soft); }
 .fine, .notice, .hint, .foot, .why p, .heads p { text-wrap: pretty; }
-.chip { padding: 2px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--tint); font-size: .88rem; font-weight: 500; }
+.chip { padding: 2px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--tint); font-size: .85rem; font-weight: 500; }
 .chip.rush { color: var(--go); border-color: var(--go); background: var(--go-soft); font-weight: 600; }
 .chip.soon { color: var(--standby); border-color: var(--standby); background: var(--standby-soft); font-weight: 600; }
 .fine { color: var(--muted); font-size: .86rem; }
@@ -144,21 +144,21 @@ button.line:hover { background: var(--accent-soft); }
 #todWrap { margin-top: 14px; }
 .label.sub { display: block; font-size: .95rem; margin-bottom: 8px; }
 .chip.when { color: var(--ink); border-color: var(--ink); font-weight: 600; }
-.official { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 18px; margin-top: 4px; border: 2px solid var(--accent); border-radius: 999px; color: var(--accent); font-weight: 700; text-decoration: none; text-align: center; }
+.official { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 45px; padding: 8px 17px; margin-top: 3px; font-size: .98rem; border: 2px solid var(--accent); border-radius: 999px; color: var(--accent); font-weight: 700; text-decoration: none; text-align: center; }
 .official:hover { background: var(--accent); color: var(--accent-ink); }
 .official:focus-visible { outline: 3px solid var(--gold, #e0a01a); outline-offset: 2px; }
 .official small { font-weight: 500; opacity: .85; }
 .show { position: relative; }
 .show h3 { padding-right: 40px; }
-.swap { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
-.swap svg { width: 20px; height: 20px; }
+.swap { position: absolute; top: 7px; right: 7px; width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
+.swap svg { width: 19px; height: 19px; }
 .swap:hover { background: var(--tint); color: var(--ink); }
 .swap:focus-visible, .seenbtn:focus-visible, .seenchip button:focus-visible, .toast button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
-.lotto { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--go); font-weight: 700; text-underline-offset: 3px; }
+.card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 17px; }
+.lotto { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; font-size: .96rem; color: var(--go); font-weight: 700; text-underline-offset: 3px; }
 .lotto svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .lotto small { font-weight: 500; color: var(--muted); }
-.seenbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; background: none; border: 0; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: .18em; }
+.seenbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 4px; font-size: .96rem; background: none; border: 0; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: .18em; }
 .seenbtn:hover { color: var(--ink); }
 .show.fresh { animation: freshIn .5s ease-out; }
 @keyframes freshIn { from { opacity: 0; transform: translateY(6px); box-shadow: 0 0 0 3px var(--bulb); } to { opacity: 1; transform: none; } }
@@ -212,21 +212,22 @@ button.line:hover { background: var(--accent-soft); }
 .foot { color: var(--muted); font-size: .88rem; max-width: 62ch; }
 
 /* card details */
-.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; padding: 14px 0; border-block: 1px solid var(--line); }
-.fact dt { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .84rem; font-weight: 600; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 19px; padding: 12px 0; border-block: 1px solid var(--line); }
+.fact dt { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .82rem; font-weight: 600; }
 .fact dt svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.fact dd { margin: 3px 0 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
-.fact.price dd { font: 700 1.6rem/1.05 var(--font-display); color: var(--accent); font-variant-numeric: lining-nums tabular-nums; }
-.why h4, .heads h4 { margin: 0; font: 700 1.05rem/1.3 var(--font-display); }
+.fact dd { margin: 3px 0 0; font-size: .98rem; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.fact.price dd { font: 700 1.48rem/1.05 var(--font-display); color: var(--accent); font-variant-numeric: lining-nums tabular-nums; }
+.why h4, .heads h4 { margin: 0; font: 700 1rem/1.3 var(--font-display); }
+.why p, .heads p { font-size: .98rem; line-height: 1.42; }
 .why p { margin: 2px 0 0; }
-.heads { display: flex; gap: 10px; padding: 10px 12px; background: var(--standby-soft); }
-.heads svg { width: 20px; height: 20px; flex: none; margin-top: 2px; fill: none; stroke: var(--standby); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.heads { display: flex; gap: 9px; padding: 9px 11px; background: var(--standby-soft); }
+.heads svg { width: 19px; height: 19px; flex: none; margin-top: 2px; fill: none; stroke: var(--standby); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .heads p { margin: 2px 0 0; }
 .chip.genre { background: transparent; }
 .status.feat { color: var(--accent); background: var(--accent-soft); }
-.about { margin: 0; font-size: 1rem; line-height: 1.45; text-wrap: pretty; }
-.deals { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--go); border-radius: 10px; background: var(--go-soft); }
-.deals h4 { margin: 0; display: flex; align-items: center; gap: 6px; color: var(--go); font: 700 .92rem/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .04em; }
+.about { margin: 0; font-size: .98rem; line-height: 1.44; text-wrap: pretty; }
+.deals { display: grid; gap: 5px; padding: 9px 11px; font-size: .96rem; border: 1px solid var(--go); border-radius: 10px; background: var(--go-soft); }
+.deals h4 { margin: 0; display: flex; align-items: center; gap: 6px; color: var(--go); font: 700 .87rem/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .04em; }
 .deals h4 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .deals p { margin: 0; text-wrap: pretty; }
 .deals .ends { font-weight: 700; white-space: nowrap; }
@@ -290,7 +291,7 @@ button.line:hover { background: var(--accent-soft); }
 
 /* phone: cover shrinks beside the text */
 @media (max-width: 600px) {
-  .show { grid-template-columns: 104px minmax(0, 1fr); gap: 10px 14px; padding: 12px; align-items: start; }
+  .show { grid-template-columns: 96px minmax(0, 1fr); gap: 9px 13px; padding: 11px; align-items: start; }
   .info { display: contents; }
   .cover { grid-column: 1; grid-row: 1 / span 2; }
   .info > h3, .info > .tags { grid-column: 2; }
@@ -961,9 +962,10 @@ const POSTHOG = /*__POSTHOG__*/null;
     fact("people", "Best for", String(p.age).replace(/^Best /, "Ages "));
     info.append(facts);
 
-    const why = el("section", "why"); why.append(el("h4", "", p.featured ? "Why it's here" : "Why it fits"), el("p", "", p.why_it_fits)); info.append(why);
+    const nb = (t) => String(t || "").replace(/(\d+)-year-old/g, "$1\u2011year\u2011old"); // no line break inside "6-year-old"
+    const why = el("section", "why"); why.append(el("h4", "", p.featured ? "Why it's here" : "Why it fits"), el("p", "", nb(p.why_it_fits))); info.append(why);
     const heads = el("div", "heads"); heads.innerHTML = fiSvg("alert");
-    const hb = el("div"); hb.append(el("h4", "", "Heads up"), el("p", "", p.caution)); heads.append(hb); info.append(heads);
+    const hb = el("div"); hb.append(el("h4", "", "Heads up"), el("p", "", nb(p.caution))); heads.append(hb); info.append(heads);
     // The call to action comes last: the person has read why it fits and the heads-up, and is ready to act.
     const actions = el("div", "card-actions");
     if (p.official_url) {
