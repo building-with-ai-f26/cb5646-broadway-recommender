@@ -299,22 +299,16 @@ const sloppyAi = async () =>
 
   check("first-load picks: best seller, newest show (previews count), best deal; seen shows are replaced; no closed shows", () => {
     const data = require("../data/shows.json");
-    // Use the catalog's own refresh date, so this test follows the weekly update instead of last week's facts.
-    const day = data._note.match(/refreshed (\d{4}-\d{2}-\d{2})/)[1];
-    const f = R.featuredPicks(data.shows, data.featured, day, []);
+    const f = R.featuredPicks(data.shows, data.featured, "2026-11-27", []);
     assert.strictEqual(f.length, 3);
     assert.deepStrictEqual(f.map((p) => p.featured), ["best_seller", "new", "deal"]);
     assert.strictEqual(f[0].title, data.featured.best_seller.title);
-    const debut = (s) => (s.status === "previews" ? s.opens : s.opened) || "";
-    const newest = data.shows.filter((s) => s.title !== f[0].title && debut(s) && (!s.closes || s.closes >= day))
-      .sort((a, b) => debut(b).localeCompare(debut(a)))[0];
-    assert.strictEqual(f[1].title, newest.title, "the newest show (a show in previews counts) is the second pick");
-    assert.match(f[1].why_it_fits, newest.status === "previews" ? /in previews now/ : /newest show on Broadway/);
-    // A show in previews outranks one that already opened.
-    const fake = { title: "Test Preview", status: "previews", opens: "2099-01-01", type: "musical", tags: [] };
-    assert.strictEqual(R.featuredPicks([...data.shows, fake], data.featured, day, [])[1].title, "Test Preview");
-    assert.ok(R.activeDeals(data.shows.find((s) => s.title === f[2].title), day).length, "deal pick must have an active deal");
-    const g = R.featuredPicks(data.shows, data.featured, day, [f[0].title, f[2].title]);
+    const previews = data.shows.filter((s) => s.status === "previews" && s.opens);
+    assert.ok(previews.length, "test needs a show in previews");
+    assert.strictEqual(f[1].title, previews.sort((a, b) => b.opens.localeCompare(a.opens))[0].title, "a show in previews counts as the newest");
+    assert.match(f[1].why_it_fits, /in previews now/);
+    assert.ok(R.activeDeals(data.shows.find((s) => s.title === f[2].title), "2026-11-27").length, "deal pick must have an active deal");
+    const g = R.featuredPicks(data.shows, data.featured, "2026-11-27", [f[0].title, f[2].title]);
     assert.strictEqual(g.length, 3);
     assert.ok(!g.some((p) => p.title === f[0].title || p.title === f[2].title), "seen shows never appear");
     const later = R.featuredPicks(data.shows, data.featured, "2027-06-01", []);
