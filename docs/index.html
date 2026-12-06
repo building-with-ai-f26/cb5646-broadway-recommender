@@ -166,7 +166,9 @@
   .shots-2 figure { margin: 0; }
   .shots-2 img { width: 100%; border: 1px solid #e5e7eb; border-radius: 8px; }
   .shots-2 figcaption { font-size: .88em; color: #5b5b66; margin-top: 6px; }
+  .shots-2.even { grid-template-columns: 1fr 1fr; }
   @media (max-width: 640px) { .shots-2 { grid-template-columns: 1fr; } .shots-2 figure:last-child img { max-width: 320px; } }
+  @media (max-width: 640px) { .shots-2.even { grid-template-columns: 1fr; } .shots-2.even figure:last-child img { max-width: 100%; } }
   .prd-score { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: .95em; }
   .prd-score th, .prd-score td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #ddd; vertical-align: top; }
   .prd-score td + td, .prd-score th + th { white-space: nowrap; }
@@ -226,8 +228,20 @@
         </figure>
       </div>
       <p class="meta">
-        These screenshots are the web version, which ranks shows with built-in rules in the browser and needs no API key. Still to add: a screenshot of the local Streamlit app returning picks from Claude with my own API key.
+        These screenshots are the web version, which ranks shows with built-in rules in the browser and needs no API key.
       </p>
+      <h3>Claude's picks in the Streamlit app (Dec 6)</h3>
+      <p>The Streamlit app, run on my laptop with my own API key, sends the shows that pass the hard limits to Claude, which ranks them and writes each "why it fits" and heads-up. Screenshots from <code>localhost:8501</code>. Request: friends, something to laugh at, $110 max. Claude picked SIX, The Book of Mormon and Operation Mincemeat; every fact on the cards (closing date, runtime, ages, prices, lotteries) matches the catalog, and PostHog shows none of the three came from the catalog fallback.</p>
+      <div class="shots-2 even">
+        <figure>
+          <img src="streamlit-claude-picks-1.png" alt="Streamlit app at localhost:8501 after Find my shows: pick 1, SIX The Musical at the Lena Horne Theatre. Henry VIII's six wives as a pop group in an 80-minute concert; a Black Friday deal ending Sun, Dec 6; Claude's why it fits: a funny, pop-concert-style show that's easy to sing along to, and an 80-minute run is ideal for a fun night out with friends; heads up: it closes Jan 3, 2027, so book soon, and a $45 Broadway Direct lottery beats the $60 cheapest seats; price $60 to $200; Get tickets and Enter the lottery buttons" style="max-width:100%; border:1px solid #e5e7eb; border-radius:8px;" />
+          <figcaption>Pick 1, SIX: Claude ties the 80-minute run to a night out with friends, and its heads-up gives the closing date and a lottery cheaper than the cheapest seats.</figcaption>
+        </figure>
+        <figure>
+          <img src="streamlit-claude-picks-2.png" alt="Streamlit app picks 2 and 3: The Book of Mormon, with Claude's heads up that it is adults only (17+) with heavy profanity and religious satire, and that the $49 Lucky Seat lottery undercuts the $80 low price; then Operation Mincemeat at the Golden Theatre, a fast, silly British comedy musical based on a true WWII story, with the heads up that the cheapest seats start at $70 and it runs 150 minutes, and the $49 Telecharge lottery is the cheaper route" style="max-width:100%; border:1px solid #e5e7eb; border-radius:8px;" />
+          <figcaption>Picks 2 and 3: the heads-ups are specific to each show (17+ with heavy profanity; 150 minutes, from $70), each with the cheaper lottery route.</figcaption>
+        </figure>
+      </div>
     </section>
 
     <!-- OUTPUT QUALITY EVIDENCE -->
@@ -487,7 +501,7 @@ Secondary feature (built in the command-line prototype, not yet in the web app):
               <li>Cost per Claude request in the Python app went up about 2.3 times, from roughly $0.009 to $0.02, because it sends every eligible show to Claude. The web app needs no API calls.</li>
             </ul>
           </li>
-          <li><strong>Still open:</strong> run the Streamlit app with my own Claude API key, screenshot the picks it returns and confirm its PostHog events; the resale-listing checker is not in the web app yet.</li>
+          <li><strong>Still open:</strong> run the Streamlit app with my own Claude API key, screenshot the picks it returns and confirm its PostHog events (done Dec 6, see the Product Showcase); the resale-listing checker is not in the web app yet.</li>
           <li><strong>Cost & time this week:</strong> $0 incremental · 4 hours. Build 2 used the same Claude subscription already counted in Build 1 ($21.78). No Claude API runtime yet (the web app needs no key and the Streamlit app has not been run with my key), PostHog free tier, GitHub Pages free. Running the Streamlit app with my API key will add about $0.02 per request.</li>
         </ul>
       </div>
@@ -648,7 +662,7 @@ Secondary feature (built in the command-line prototype, not yet in the web app):
             <ul>
               <li><strong>Catalog update (Dec 6, #51):</strong> Inter Alia (opened Dec 1) and Galileo (opens Dec 6) now running; Hamilton is the best seller for the week ending Nov 29 (about $3.96M); 7 Black Friday deals that ended Nov 30 removed; 12 shows' times updated from BroadwayWorld; 28 lotteries rechecked against Playbill. Two tests had last week's facts built in and now follow the catalog's own date.</li>
               <li><strong>Rollback check:</strong> a real rollback was live in 1 minute 16 seconds, then restored (see section 5).</li>
-              <li><strong>What broke (Dec 6): Claude's picks silently replaced.</strong> In a run of the local Streamlit app, all three picks came from the safety net (the cheapest fits, with "Good for / Not for" from the catalog) instead of Claude. A one-call check found why: the prompt had grown to 31,051 tokens, and Claude used 1,263 of its 1,500-token answer budget on a good run, so a longer think cuts the answer off. Fix: a 4,000-token budget, and the app now says when any pick comes from the catalog instead of Claude (also sent to PostHog). A new offline check feeds it a cut-off reply. It also showed the real cost is about 7.5 cents a request, not 2.</li>
+              <li><strong>What broke (Dec 6): Claude's picks silently replaced.</strong> In a run of the local Streamlit app, all three picks came from the safety net (the cheapest fits, with "Good for / Not for" from the catalog) instead of Claude. A one-call check found why: the prompt had grown to 31,051 tokens, and Claude used 1,263 of its 1,500-token answer budget on a good run, so a longer think cuts the answer off. Fix: a 4,000-token budget, and the app now says when any pick comes from the catalog instead of Claude (also sent to PostHog). A new offline check feeds it a cut-off reply. It also showed the real cost is about 7.5 cents a request, not 2. Confirmed after the fix: the next run returned all three picks from Claude, none from the catalog (screenshots in the Product Showcase).</li>
               <li><strong>Logs and errors:</strong> build logs in GitHub Actions; PostHog error tracking turned on for the live pages, so crashes in visitors' browsers are recorded (see section 5).</li>
               <li><strong>Keys:</strong> rechecked every commit, every branch and both live pages; no private keys (see section 5).</li>
             </ul>
