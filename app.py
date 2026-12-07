@@ -316,6 +316,8 @@ INFER = {
     "wow": re.compile(r"\b(wow|wowed|spectacle|spectacular|dazzl\w*|jaw-?dropping|special effects|magic|magical|big production|epic|stunning|blown away|impressive|amazing (?:sets|staging|production))\b"),
     "sing": re.compile(r"\b(sing along|sing-along|singalong|singing along|songs? we know|songs i know|catchy|dance|dancing|party|upbeat|jukebox musical)\b"),
     "surprise": re.compile(r"\b(surprise me|something different|unusual|weird|offbeat|edgy|anything|unique|quirky|experimental)\b"),
+    "scared": re.compile(r"(?<!too )(?<!not )(?<!not very )\b(scary|scare me|be scared|get scared|spooky|creepy|horror|frightening|terrifying|chills|haunted|ghost stor(?:y|ies)|jump scares?|thriller)\b"),
+    "drama": re.compile(r"\b(drama|dramas|dramatic|gripping|riveting|thought-provoking|courtroom|serious play|serious show|something serious)\b"),
     "any_price": re.compile(r"\b(money is no object|price doesn'?t matter|price is no object|any price|no budget|no limit|splurge|whatever it costs|cost doesn'?t matter|don'?t care (?:about|what it costs))\b"),
     "cheap": re.compile(r"\b(cheap|cheapest|inexpensive|on a budget|tight budget|budget-friendly|affordable|not too expensive|low budget|student budget)\b"),
 }
@@ -395,7 +397,7 @@ def _infer_once(text, today=None):
         out["who"] = "solo"
 
     moods = [(mood, said(INFER[key])) for mood, key in
-             (("laugh", "laugh"), ("cry", "cry"), ("be wowed", "wow"), ("sing along", "sing"), ("surprise", "surprise"))]
+             (("laugh", "laugh"), ("cry", "cry"), ("be wowed", "wow"), ("sing along", "sing"), ("be scared", "scared"), ("drama", "drama"), ("surprise", "surprise"))]
     moods = sorted((m for m in moods if m[1]), key=lambda m: m[1].start())
     if moods:
         out["mood"] = moods[0][0]
@@ -706,7 +708,7 @@ if __name__ == "__main__":
     rec.add_argument("--who", choices=["solo", "date", "friends", "family", "kids"],
                      help='"family" means adults only; "kids" means children are coming')
     rec.add_argument("--kids-ages", default="", help='e.g. "6, 9" (used when --who kids)')
-    rec.add_argument("--mood", choices=["laugh", "cry", "be wowed", "sing along", "something different"])
+    rec.add_argument("--mood", choices=["laugh", "cry", "be wowed", "sing along", "be scared", "drama", "something different"])
     rec.add_argument("--max-price", type=int, help="max price per ticket in dollars")
     rec.add_argument("--dealbreakers", nargs="*", choices=DEALBREAKERS, default=[])
     rec.add_argument("--first-show", action="store_true", help="this is their first Broadway show")

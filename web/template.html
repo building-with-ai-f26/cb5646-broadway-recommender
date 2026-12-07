@@ -512,7 +512,7 @@ const POSTHOG = /*__POSTHOG__*/null;
   // ---------------------------------------------------------------- state
   const BUDGETS = [[75, "Under $75"], [150, "Under $150"], [250, "Under $250"], [null, "Any price"]];
   const WHO = [["unsure", "Not sure", "unsure"], ["solo", "Solo", "solo"], ["date", "Date night", "date"], ["friends", "Friends", "friends"], ["family", "Family", "family"], ["kids", "Taking kids", "kids"]];
-  const MOOD = [["surprise", "Surprise me", "different"], ["laugh", "Laugh", "laugh"], ["cry", "Cry", "cry"], ["be wowed", "Be wowed", "wow"], ["sing along", "Sing along", "sing"]];
+  const MOOD = [["surprise", "Surprise me", "different"], ["laugh", "Laugh", "laugh"], ["cry", "Cry", "cry"], ["be wowed", "Be wowed", "wow"], ["sing along", "Sing along", "sing"], ["be scared", "Be scared", "scared"], ["drama", "Drama", "drama"]];
   const TYPE = [["musical", "Musical", "sing"], ["play", "Play", "masks"], ["either", "Either", "either"]];
   const RULES = [["jukebox", "No jukebox musicals"], ["adult content", "No crude or sexual content"], ["adult themes", "No adult themes"], ["long runtime", "Under 2h15"], ["loud effects", "Not too loud"], ["no intermission", "No intermission"]];
   // Checkboxes, so a mixed group can pick both. state.first is "", "yes", "no" or "both".
@@ -531,6 +531,8 @@ const POSTHOG = /*__POSTHOG__*/null;
     different: '<path d="M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/>',
     masks: '<path d="M4 5c3 1.200 6 1.200 9 0v6a4.500 4.500 0 0 1-9 0z"/><path d="M6.300 8.500h.01M10.700 8.500h.01M6.500 12.200c.8.700 2.200.700 4 0"/><path d="M14.500 9.500c2 .6 3.800.6 5.500 0v5.500a4.200 4.200 0 0 1-7.600 2.400"/><path d="M15.800 12.500h.01M18.700 12.500h.01M15.700 16.300c.9-.8 2.200-.8 3.100 0"/>',
     either: '<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
+    scared: '<path d="M6 20V11a6 6 0 0 1 12 0v9l-2-1.600-2 1.600-2-1.600-2 1.600-2-1.600z"/><path d="M9.500 11h.01M14.500 11h.01M10.500 14.500c.9.600 2.100.600 3 0"/>',
+    drama: '<path d="M12 3v3M5.500 6.500l2 2M18.500 6.500l-2 2"/><path d="M7 21l2.500-9h5L17 21z"/>',
   };
   const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 
@@ -1351,7 +1353,7 @@ const POSTHOG = /*__POSTHOG__*/null;
   // The link carries only the answers (never the description or the seen list), and every value in it is checked.
   const LABEL = {
     who: { solo: "just me", date: "a date night", friends: "friends", family: "family (adults)", kids: "taking kids" },
-    mood: { laugh: "to laugh", cry: "something that might make us cry", "be wowed": "to be wowed", "sing along": "to sing along" },
+    mood: { laugh: "to laugh", cry: "something that might make us cry", "be wowed": "to be wowed", "sing along": "to sing along", "be scared": "to be scared", drama: "a gripping drama" },
   };
   function shareUrl() {
     const q = new URLSearchParams();
