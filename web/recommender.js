@@ -285,7 +285,7 @@
       const lines = { laugh: "Built for a good laugh", cry: "A show that can move you",
         "be wowed": "Delivers the wow factor", "sing along": "Full of songs you will want to sing along to",
         "something different": "Something a little different from the usual",
-        "be scared": "Built to give you chills", drama: "A gripping drama" };
+        "be scared": "Built to give you chills", drama: "A gripping drama", romance: "Made for a romantic night" };
       reasons.push(lines[mood] || `Matches your mood (${mood})`);
     }
     for (const mm of ctx.moods) {
@@ -787,6 +787,7 @@
     // "too scary" / "not scary" are limits, not a mood ("nothing scary" is handled by the negative check).
     scared: /(?<!too )(?<!not )(?<!not very )\b(scary|scare me|be scared|get scared|spooky|creepy|horror|frightening|terrifying|chills|haunted|ghost stor(?:y|ies)|jump scares?|thriller)\b/,
     drama: /\b(drama|dramas|dramatic|gripping|riveting|thought-provoking|courtroom|serious play|serious show|something serious)\b/,
+    romance: /\b(romantic|romance|rom-?coms?|love stor(?:y|ies)|swoon\w*)\b/,
     anyPrice: /\b(money is no object|price doesn'?t matter|price is no object|any price|no budget|no limit|splurge|whatever it costs|cost doesn'?t matter|don'?t care (?:about|what it costs))\b/,
     cheap: /\b(cheap|cheapest|inexpensive|on a budget|tight budget|budget-friendly|affordable|not too expensive|low budget|student budget)\b/,
   };
@@ -858,6 +859,8 @@
     const moods = [["laugh", INFER.laugh], ["cry", INFER.cry], ["be wowed", INFER.wow], ["sing along", INFER.sing], ["be scared", INFER.scared], ["drama", INFER.drama], ["surprise", INFER.surprise]]
       .map(([mood, re]) => [mood, said(re)]).filter(([, m]) => m).sort((a, b) => a[1].index - b[1].index);
     if (moods.length) out.mood = moods[0][0];
+    // Romance only when no other mood is named: "romantic and sad" is a night to cry, a "rom-com" is a laugh.
+    else if (said(INFER.romance)) out.mood = "romance";
 
     // Price per ticket.
     const money = findMoney(lower);

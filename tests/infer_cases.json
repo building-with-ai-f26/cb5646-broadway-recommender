@@ -203,6 +203,29 @@
         "mood": "drama",
         "showType": "play"
       }
+    ],
+    [
+      "A romantic night out with my wife, a musical, under $200.",
+      {
+        "who": "date",
+        "mood": "romance",
+        "showType": "musical",
+        "budget": 200
+      }
+    ],
+    [
+      "We want a love story for our anniversary.",
+      {
+        "who": "date",
+        "mood": "romance"
+      }
+    ],
+    [
+      "Friends night, a rom-com would be perfect, we want to laugh.",
+      {
+        "who": "friends",
+        "mood": "laugh"
+      }
     ]
   ],
   "date_note": "date_cases: [text, today, expected {date, timeOfDay}] for the date reader in both apps.",
