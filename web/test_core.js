@@ -240,8 +240,8 @@ const sloppyAi = async () =>
     const r = R.recommendLocal(SHOWS, { ...base, exclude: many });
     assert.ok(r.picks.every((p) => !many.includes(p.title)));
   });
-  check("catalog sanity: 36 shows, unique titles, price_low <= price_high", () => {
-    assert.strictEqual(SHOWS.length, 36);
+  check("catalog sanity: 37 shows, unique titles, price_low <= price_high", () => {
+    assert.strictEqual(SHOWS.length, 37);
     assert.strictEqual(new Set(SHOWS.map((s) => s.title)).size, SHOWS.length);
     assert.ok(SHOWS.every((s) => s.price_low <= s.price_high && s.runtime_min > 0));
   });
@@ -303,7 +303,9 @@ const sloppyAi = async () =>
     const day = data._note.match(/refreshed (\d{4}-\d{2}-\d{2})/)[1];
     const f = R.featuredPicks(data.shows, data.featured, day, []);
     assert.strictEqual(f.length, 3);
-    assert.deepStrictEqual(f.map((p) => p.featured), ["best_seller", "new", "deal"]);
+    // The third slot is the best deal when one is running, otherwise a crowd favorite.
+    const hasDeal = data.shows.some((x) => R.activeDeals(x, day).length && x.title !== f[0].title && x.title !== f[1].title);
+    assert.deepStrictEqual(f.map((p) => p.featured), ["best_seller", "new", hasDeal ? "deal" : "favorite"]);
     assert.strictEqual(f[0].title, data.featured.best_seller.title);
     const debut = (s) => (s.status === "previews" ? s.opens : s.opened) || "";
     const newest = data.shows.filter((s) => s.title !== f[0].title && debut(s) && (!s.closes || s.closes >= day))
@@ -313,7 +315,8 @@ const sloppyAi = async () =>
     // A show in previews outranks one that already opened.
     const fake = { title: "Test Preview", status: "previews", opens: "2099-01-01", type: "musical", tags: [] };
     assert.strictEqual(R.featuredPicks([...data.shows, fake], data.featured, day, [])[1].title, "Test Preview");
-    assert.ok(R.activeDeals(data.shows.find((s) => s.title === f[2].title), day).length, "deal pick must have an active deal");
+    if (f[2].featured === "deal") assert.ok(R.activeDeals(data.shows.find((s) => s.title === f[2].title), day).length, "deal pick must have an active deal");
+    else assert.ok(data.shows.find((s) => s.title === f[2].title).first_timer, "crowd favorite must suit first-timers");
     const g = R.featuredPicks(data.shows, data.featured, day, [f[0].title, f[2].title]);
     assert.strictEqual(g.length, 3);
     assert.ok(!g.some((p) => p.title === f[0].title || p.title === f[2].title), "seen shows never appear");
@@ -447,6 +450,37 @@ const sloppyAi = async () =>
     assert.ok(linked.length >= 2, r.picks.map((p) => p.why_it_fits).join(" | "));
     for (const p of linked) assert.ok(/^.+\. Known for: .+\. Suggested because/.test(p.why_it_fits), p.why_it_fits);
     for (const p of r.picks) assert.ok(!/Unlike|than The Great Gatsby/.test(p.caution), p.caution);
+  });
+
+  check("'want to see X' puts X in the picks; only 'saw / loved X' counts as seen; a plain mention is a fan nudge", () => {
+    const S = require("../data/shows.json").shows;
+    const run = (text, extra = {}, opts) => R.recommendLocal(S, { text, who: "date", maxPrice: 150, today: "2026-12-07", ...extra }, opts);
+    const titles = (r) => r.picks.map((p) => p.title);
+    // wanted: in the picks, once, with a reason; kept on "show me different picks"
+    let r = run("we want to see Hamilton");
+    assert.strictEqual(titles(r)[0], "Hamilton"); assert.strictEqual(new Set(titles(r)).size, 3);
+    assert.match(r.picks[0].why_it_fits, /You said you want to see it/);
+    assert.ok(!/already seen/.test(r.assumptions));
+    assert.strictEqual(titles(run("we want to see Hamilton", {}, { offset: 3 }))[0], "Hamilton");
+    assert.ok(titles(run("we haven't seen Hamilton yet")).includes("Hamilton"));
+    assert.ok(titles(run("tickets for Wicked please")).includes("Wicked"));
+    assert.deepStrictEqual(titles(run("we want to see Wicked and Hamilton")).slice(0, 2), ["Wicked", "Hamilton"]);
+    // seen: left out, and said so; the closest cue wins
+    r = run("we saw Hamilton last year");
+    assert.ok(!titles(r).includes("Hamilton")); assert.match(r.assumptions, /already seen Hamilton/);
+    r = run("we saw Wicked and want to see Hamilton");
+    assert.ok(titles(r).includes("Hamilton") && !titles(r).includes("Wicked")); assert.match(r.assumptions, /already seen Wicked\./);
+    // plain mention: not "seen", and the show itself gets a nudge
+    r = run("Hamilton fans, date night");
+    assert.ok(titles(r).includes("Hamilton")); assert.ok(!/already seen/.test(r.assumptions));
+    // a wanted show that breaks a hard limit stays out, with the reason
+    r = run("taking my 6-year-old, we want to see The Book of Mormon", { who: "kids", kidsAges: "6" });
+    assert.ok(!titles(r).includes("The Book of Mormon"));
+    assert.match(r.assumptions, /You want to see The Book of Mormon, but it doesn't fit your limits/);
+    // a negative mention still steers away
+    assert.ok(!titles(run("we hate Wicked")).includes("Wicked"));
+    const a = R.analyzeText("we saw Wicked and want to see Hamilton; Oh, Mary! fans", S);
+    assert.deepStrictEqual([a.loved, a.wanted].map((l) => l.map((x) => x.title)), [["Wicked"], ["Hamilton"]]);
   });
 
   console.log(failures ? `\n${failures} check(s) failed.` : "\nAll web checks passed.");

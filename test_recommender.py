@@ -150,7 +150,7 @@ def run_offline():
     sample = {"deals": [{"text": "A", "ends": "2026-11-30", "from_price": 70}, {"text": "B", "ends": "2026-12-06", "from_price": 59}]}
     deals_ok = len(active_deals(sample, "2026-11-30")) == 2 and len(active_deals(sample, "2026-12-01")) == 1 and not active_deals(sample, "2026-12-07")
     first = py[0]  # first-load picks on the catalog's refresh date
-    ok_feat = (py == js and [k for k, _ in first] == ["best_seller", "new", "deal"]
+    ok_feat = (py == js and [k for k, _ in first][:2] == ["best_seller", "new"] and first[2][0] in ("deal", "favorite")
                and first[0][1] == feat["best_seller"]["title"] and deals_ok)
     print(("PASS " if ok_feat else "FAIL ") + f"first-load picks match the web app on {len(py)} cases; deals expire after their end date")
     failures += not ok_feat

@@ -157,6 +157,28 @@
   const NEGATIVE_CUE = /\b(hate|hates|dislike|dislikes|avoid|not into|don'?t (?:like|want|love)|can'?t stand|sick of|tired of|no more|nothing|without|not a fan of)\b[^]{0,40}$/;
 
   /** Is there a "hate / avoid / not into" cue just before this position, in the same clause? */
+  // What a show mention means. "want to see X" puts X in the picks; "saw / loved X" means they have seen it.
+  // Anything else ("Hamilton fans", "we love Dolly Parton") is taste only. The cue closest to the title wins,
+  // so "we saw Wicked and want to see Hamilton" reads Wicked as seen and Hamilton as wanted.
+  const WANT_CUE = /\b(?:want(?:s|ed)? to (?:see|catch|go to)|wanna (?:see|catch)|(?:would|'d) (?:like|love) to (?:see|catch|go to)|love to (?:see|catch)|hop(?:e|ing) to (?:see|catch|get tickets)|dying to see|plan(?:ning)? (?:to see|on seeing)|interested in|thinking (?:of|about)|tickets? (?:to|for)|get(?:ting)? tickets|(?:have ?n'?o?t|never|not yet) (?:seen|been to)|see|catch)\b/g;
+  const SEEN_CUE = /\b(?:saw|seen|loved|liked|enjoyed|watched|been to|went to|already)\b/g;
+  function clauseBefore(lower, idx) {
+    let window = lower.slice(Math.max(0, idx - 60), idx);
+    const breaks = [...window.matchAll(/[.,!?;]| but | and we | and i | so /g)];
+    if (breaks.length) {
+      const last = breaks[breaks.length - 1];
+      window = window.slice(last.index + last[0].length);
+    }
+    return window;
+  }
+  function mentionKind(lower, idx) {
+    const w = clauseBefore(lower, idx);
+    const end = (re) => Math.max(-1, ...[...w.matchAll(re)].map((m) => m.index + m[0].length));
+    const want = end(WANT_CUE), seen = end(SEEN_CUE);
+    if (want < 0 && seen < 0) return "taste";
+    return want >= seen ? "want" : "seen"; // a tie is "haven't seen", which is a want
+  }
+
   function negativeBefore(lower, idx) {
     let window = lower.slice(Math.max(0, idx - 60), idx);
     // A comma, sentence end, or a word like "but" starts a new clause, so an earlier cue no longer applies.
@@ -183,7 +205,7 @@
     const m = re.exec(lower);
     if (!m) return null;
     const idx = m.index + m[1].length;
-    return { negative: negativeBefore(lower, idx) };
+    return { negative: negativeBefore(lower, idx), idx };
   }
 
   function mentionOfTitle(text, lower, show) {
@@ -193,7 +215,7 @@
       const m = new RegExp(`(^|[^A-Za-z])${t}([^A-Za-z]|$)`).exec(text);
       if (!m) return null;
       const idx = m.index + m[1].length;
-      return { negative: negativeBefore(lower, idx) };
+      return { negative: negativeBefore(lower, idx), idx };
     }
     const name = normalize(t).replace(/^the /, "").replace(/ \(.*\)$/, "").replace(/;.*$/, "").replace(/:.*$/, "");
     if (name === "& juliet") {
@@ -217,12 +239,16 @@
     }
     if (/\b(laugh|funny|comedy|hilarious)\b/.test(lower) && !dislikes.some((t) => t.name === "comedy")) moods.add("laugh");
     if (/\b(cry|tearjerker|emotional)\b/.test(lower) && !dislikes.some((t) => t.name === "emotional shows")) moods.add("cry");
-    const loved = [], avoided = [];
+    // loved: already seen (they said saw / loved); wanted: put it in the picks; fans: taste only.
+    const loved = [], avoided = [], wanted = [], fans = [];
     for (const s of shows) {
       const hit = mentionOfTitle(text || "", lower, s);
-      if (hit) (hit.negative ? avoided : loved).push(s);
+      if (!hit) continue;
+      if (hit.negative) { avoided.push(s); continue; }
+      const kind = mentionKind(lower, hit.idx);
+      (kind === "want" ? wanted : kind === "seen" ? loved : fans).push(s);
     }
-    return { likes, dislikes, moods, loved, avoided };
+    return { likes, dislikes, moods, loved, avoided, wanted, fans };
   }
 
   // ------------------------------------------------------------ built-in ranker
@@ -287,8 +313,15 @@
     }
     const disliked = ctx.dislikes.filter((t) => hasTag(show, t.tags));
     if (disliked.length) score -= 8 * disliked.length;
-    for (const l of ctx.loved) {
-      if (l.title === show.title) score -= 4; // they have probably seen it already
+    if ((ctx.wanted || []).some((w) => w.title === show.title)) {
+      score += 20;
+      reasons.unshift("You said you want to see it");
+    }
+    for (const l of [...ctx.loved, ...(ctx.fans || [])]) {
+      if (l.title === show.title) {
+        if (ctx.loved.includes(l)) score -= 4; // they said they have seen it
+        else { score += 6; reasons.unshift("Made for fans like you, since you mentioned it"); } // a fan who hasn't said they've seen it
+      }
       else {
         const n = sharedTags(show, l).length;
         if (n) {
@@ -562,6 +595,12 @@
     const byTitle = (list) => (list || []).map((t) => (allShows || shows).find((s) => s.title === t)).filter(Boolean);
     ctx.ratedUp = byTitle(input.liked); ctx.ratedDown = byTitle(input.disliked);
     const eligible = shows.filter((s) => !violations(s, limits).length);
+    // A show they want to see that can't be picked gets a plain reason instead of silently missing.
+    ctx.wantedOut = {};
+    for (const w of ctx.wanted) {
+      if (!shows.includes(w)) ctx.wantedOut[w.title] = "it's on your seen list or not playing, so it isn't in the picks";
+      else if (!eligible.includes(w)) ctx.wantedOut[w.title] = "it doesn't fit your limits: " + violations(w, limits).join("; ");
+    }
     const ranked = eligible
       .map((s) => ({ show: s, ...scoreShow(s, { ...input, kidsAges: input.kidsAges }, ctx) }))
       .sort((a, b) => b.score - a.score || a.show.price_low - b.show.price_low || a.show.title.localeCompare(b.show.title));
@@ -573,6 +612,9 @@
     if (!input.mood && !ctx.moods.size && !ctx.likes.length) notes.push("No mood or taste given, so I ranked by group, first-timer fit and budget.");
     if (ctx.dislikes.length) notes.push("Treated these as dislikes from your text: " + joinList(ctx.dislikes.map((t) => t.name)) + ".");
     if (ctx.loved.length) notes.push("Assumed you have already seen " + joinList(ctx.loved.map((s) => s.title)) + ".");
+    for (const w of ctx.wanted || []) {
+      if (ctx.wantedOut && ctx.wantedOut[w.title]) notes.push(`You want to see ${w.title}, but ${ctx.wantedOut[w.title]}.`);
+    }
     if (input.date && isHolidayWeek(input.date))
       notes.push(`${fmtDay(input.date)} is in a holiday week, when Broadway schedules often change. Check times on the official site before buying.`);
     if (kidsWithoutAge(input))
@@ -621,6 +663,14 @@
       const numbered = ranked.map((r, i) => ({ ...r, rank: i + 1 }));
       const pinned = opts.pinned.map((t) => numbered.find((r) => r.show.title === t)).filter(Boolean).slice(0, want);
       slice = pinned.concat(numbered.filter((r) => !pinned.includes(r)).slice(0, want - pinned.length));
+    } else if (ctx.wanted.length) {
+      // Shows they want to see stay in the picks, even on "show me different picks".
+      const numbered = ranked.map((r, i) => ({ ...r, rank: i + 1 }));
+      const keep = ctx.wanted.map((w) => numbered.find((r) => r.show === w)).filter(Boolean).slice(0, want);
+      const kept = new Set(keep.map((r) => r.show.title)), seen = new Set();
+      const rest = slice.concat(numbered.slice(start + want), numbered.slice(0, start))
+        .filter((r) => !kept.has(r.show.title) && !seen.has(r.show.title) && seen.add(r.show.title));
+      slice = keep.concat(rest).slice(0, want);
     }
     const usedCautions = new Set();
     const picks = slice.map((r) => {
