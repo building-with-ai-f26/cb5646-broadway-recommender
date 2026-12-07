@@ -35,7 +35,8 @@ REQUIRED = ("who", "mood", "showType", "budget")
 WHO_WORDS = {"date": ["date"], "friends": ["friend"], "solo": ["solo", "on your own", "yourself", "first"],
              "kids": ["kid", "child", "family", "young"], "family": ["family", "group"]}
 MOOD_WORDS = {"cry": ["move", "emotional", "cry", "heart"], "laugh": ["laugh", "funny", "comed"],
-              "be wowed": ["wow", "spectacle", "dazzl"], "sing along": ["sing", "song", "hits"], "surprise": ["surpris"]}
+              "be wowed": ["wow", "spectacle", "dazzl"], "sing along": ["sing", "song", "hits"], "surprise": ["surpris"],
+              "be scared": ["chill", "scar", "horror", "spook"], "drama": ["drama", "grip"]}
 CONCRETE = re.compile(r"\d+\s*(h|m|min)|intermission|loud|strobe|content|language|sexual|violence|death|crude|"
                       r"\$\d|price|clos|ages?\b|\d+\+|preview|sell|lottery|rush|long|scary|horror|dark|"
                       r"doesn't fit|not ideal|light comedy|mature|swear|smok|fog|gun|limited run|sound effects|audience participation|"

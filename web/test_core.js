@@ -483,6 +483,21 @@ const sloppyAi = async () =>
     assert.deepStrictEqual([a.loved, a.wanted].map((l) => l.map((x) => x.title)), [["Wicked"], ["Hamilton"]]);
   });
 
+  check("moods 'be scared' and 'drama': tagged shows lead, with their own line", () => {
+    const S = require("../data/shows.json").shows;
+    const run = (mood, extra = {}) => R.recommendLocal(S, { who: "friends", mood, showType: null, maxPrice: null, dealbreakers: [], today: "2026-12-07", ...extra });
+    for (const [mood, line] of [["be scared", /^Built to give you chills/], ["drama", /^A gripping drama/]]) {
+      const tagged = S.filter((s) => s.moods.includes(mood)).length;
+      assert.ok(tagged >= 3, `${mood}: at least three shows carry it`);
+      const r = run(mood);
+      for (const p of r.picks) assert.ok(S.find((s) => s.title === p.title).moods.includes(mood), `${mood}: ${p.title} should carry the mood`);
+      assert.match(r.picks[0].why_it_fits, line);
+    }
+    // a scary mood never overrides the hard age limit
+    const kids = run("be scared", { who: "kids", kidsAges: "8" });
+    for (const p of kids.picks) assert.ok(!["Paranormal Activity", "Stranger Things: The First Shadow", "The Lost Boys"].includes(p.title));
+  });
+
   console.log(failures ? `\n${failures} check(s) failed.` : "\nAll web checks passed.");
   process.exit(failures ? 1 : 0);
 })();

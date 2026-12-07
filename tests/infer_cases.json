@@ -155,6 +155,54 @@
         "mood": "cry",
         "showType": "play"
       }
+    ],
+    [
+      "Friends night out, we want something scary. A play is fine, $100 max.",
+      {
+        "who": "friends",
+        "mood": "be scared",
+        "showType": "play",
+        "budget": 100
+      }
+    ],
+    [
+      "A spooky date night with my boyfriend, any price.",
+      {
+        "who": "date",
+        "mood": "be scared",
+        "budget": null
+      }
+    ],
+    [
+      "Taking the kids, youngest is 8, nothing too scary. We want to laugh.",
+      {
+        "who": "kids",
+        "age": 8,
+        "mood": "laugh"
+      }
+    ],
+    [
+      "Not too scary please, we just want to laugh with friends.",
+      {
+        "who": "friends",
+        "mood": "laugh"
+      }
+    ],
+    [
+      "My mom and I love a gripping courtroom drama. Under $150.",
+      {
+        "who": "family",
+        "mood": "drama",
+        "budget": 150
+      }
+    ],
+    [
+      "Something serious for a solo night, a play.",
+      {
+        "who": "solo",
+        "mood": "drama",
+        "showType": "play"
+      }
     ]
   ],
   "date_note": "date_cases: [text, today, expected {date, timeOfDay}] for the date reader in both apps.",
