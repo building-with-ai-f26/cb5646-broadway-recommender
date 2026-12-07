@@ -452,6 +452,37 @@ const sloppyAi = async () =>
     for (const p of r.picks) assert.ok(!/Unlike|than The Great Gatsby/.test(p.caution), p.caution);
   });
 
+  check("'want to see X' puts X in the picks; only 'saw / loved X' counts as seen; a plain mention is a fan nudge", () => {
+    const S = require("../data/shows.json").shows;
+    const run = (text, extra = {}, opts) => R.recommendLocal(S, { text, who: "date", maxPrice: 150, today: "2026-12-07", ...extra }, opts);
+    const titles = (r) => r.picks.map((p) => p.title);
+    // wanted: in the picks, once, with a reason; kept on "show me different picks"
+    let r = run("we want to see Hamilton");
+    assert.strictEqual(titles(r)[0], "Hamilton"); assert.strictEqual(new Set(titles(r)).size, 3);
+    assert.match(r.picks[0].why_it_fits, /You said you want to see it/);
+    assert.ok(!/already seen/.test(r.assumptions));
+    assert.strictEqual(titles(run("we want to see Hamilton", {}, { offset: 3 }))[0], "Hamilton");
+    assert.ok(titles(run("we haven't seen Hamilton yet")).includes("Hamilton"));
+    assert.ok(titles(run("tickets for Wicked please")).includes("Wicked"));
+    assert.deepStrictEqual(titles(run("we want to see Wicked and Hamilton")).slice(0, 2), ["Wicked", "Hamilton"]);
+    // seen: left out, and said so; the closest cue wins
+    r = run("we saw Hamilton last year");
+    assert.ok(!titles(r).includes("Hamilton")); assert.match(r.assumptions, /already seen Hamilton/);
+    r = run("we saw Wicked and want to see Hamilton");
+    assert.ok(titles(r).includes("Hamilton") && !titles(r).includes("Wicked")); assert.match(r.assumptions, /already seen Wicked\./);
+    // plain mention: not "seen", and the show itself gets a nudge
+    r = run("Hamilton fans, date night");
+    assert.ok(titles(r).includes("Hamilton")); assert.ok(!/already seen/.test(r.assumptions));
+    // a wanted show that breaks a hard limit stays out, with the reason
+    r = run("taking my 6-year-old, we want to see The Book of Mormon", { who: "kids", kidsAges: "6" });
+    assert.ok(!titles(r).includes("The Book of Mormon"));
+    assert.match(r.assumptions, /You want to see The Book of Mormon, but it doesn't fit your limits/);
+    // a negative mention still steers away
+    assert.ok(!titles(run("we hate Wicked")).includes("Wicked"));
+    const a = R.analyzeText("we saw Wicked and want to see Hamilton; Oh, Mary! fans", S);
+    assert.deepStrictEqual([a.loved, a.wanted].map((l) => l.map((x) => x.title)), [["Wicked"], ["Hamilton"]]);
+  });
+
   console.log(failures ? `\n${failures} check(s) failed.` : "\nAll web checks passed.");
   process.exit(failures ? 1 : 0);
 })();
