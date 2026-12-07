@@ -122,7 +122,7 @@ with col1:
     if who == "kids":
         kids_ages = st.text_input("Kids' ages (if any)", placeholder="e.g. 6, 10", key="kids_ages",
                                   on_change=mark_manual, args=("kids_ages",))
-    mood = st.selectbox("Mood", ["(any)", "laugh", "cry", "be wowed", "sing along", "be scared", "drama", "something different"], key="mood",
+    mood = st.selectbox("Mood", ["(any)", "laugh", "cry", "be wowed", "sing along", "be scared", "drama", "romance", "something different"], key="mood",
                         on_change=mark_manual, args=("mood",))
     show_type = st.radio("Musical or play?", ["Either", "Musical", "Play"], horizontal=True, key="show_type",
                          on_change=mark_manual, args=("show_type",))

@@ -318,6 +318,7 @@ INFER = {
     "surprise": re.compile(r"\b(surprise me|something different|unusual|weird|offbeat|edgy|anything|unique|quirky|experimental)\b"),
     "scared": re.compile(r"(?<!too )(?<!not )(?<!not very )\b(scary|scare me|be scared|get scared|spooky|creepy|horror|frightening|terrifying|chills|haunted|ghost stor(?:y|ies)|jump scares?|thriller)\b"),
     "drama": re.compile(r"\b(drama|dramas|dramatic|gripping|riveting|thought-provoking|courtroom|serious play|serious show|something serious)\b"),
+    "romance": re.compile(r"\b(romantic|romance|rom-?coms?|love stor(?:y|ies)|swoon\w*)\b"),
     "any_price": re.compile(r"\b(money is no object|price doesn'?t matter|price is no object|any price|no budget|no limit|splurge|whatever it costs|cost doesn'?t matter|don'?t care (?:about|what it costs))\b"),
     "cheap": re.compile(r"\b(cheap|cheapest|inexpensive|on a budget|tight budget|budget-friendly|affordable|not too expensive|low budget|student budget)\b"),
 }
@@ -401,6 +402,8 @@ def _infer_once(text, today=None):
     moods = sorted((m for m in moods if m[1]), key=lambda m: m[1].start())
     if moods:
         out["mood"] = moods[0][0]
+    elif said(INFER["romance"]):  # romance only when no other mood is named
+        out["mood"] = "romance"
 
     money = _find_money(lower)
     if money is not None:
@@ -708,7 +711,7 @@ if __name__ == "__main__":
     rec.add_argument("--who", choices=["solo", "date", "friends", "family", "kids"],
                      help='"family" means adults only; "kids" means children are coming')
     rec.add_argument("--kids-ages", default="", help='e.g. "6, 9" (used when --who kids)')
-    rec.add_argument("--mood", choices=["laugh", "cry", "be wowed", "sing along", "be scared", "drama", "something different"])
+    rec.add_argument("--mood", choices=["laugh", "cry", "be wowed", "sing along", "be scared", "drama", "romance", "something different"])
     rec.add_argument("--max-price", type=int, help="max price per ticket in dollars")
     rec.add_argument("--dealbreakers", nargs="*", choices=DEALBREAKERS, default=[])
     rec.add_argument("--first-show", action="store_true", help="this is their first Broadway show")

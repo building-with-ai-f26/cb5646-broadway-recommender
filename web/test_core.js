@@ -483,10 +483,10 @@ const sloppyAi = async () =>
     assert.deepStrictEqual([a.loved, a.wanted].map((l) => l.map((x) => x.title)), [["Wicked"], ["Hamilton"]]);
   });
 
-  check("moods 'be scared' and 'drama': tagged shows lead, with their own line", () => {
+  check("moods 'be scared', 'drama' and 'romance': tagged shows lead, with their own line", () => {
     const S = require("../data/shows.json").shows;
     const run = (mood, extra = {}) => R.recommendLocal(S, { who: "friends", mood, showType: null, maxPrice: null, dealbreakers: [], today: "2026-12-07", ...extra });
-    for (const [mood, line] of [["be scared", /^Built to give you chills/], ["drama", /^A gripping drama/]]) {
+    for (const [mood, line] of [["be scared", /^Built to give you chills/], ["drama", /^A gripping drama/], ["romance", /^Made for a romantic night/]]) {
       const tagged = S.filter((s) => s.moods.includes(mood)).length;
       assert.ok(tagged >= 3, `${mood}: at least three shows carry it`);
       const r = run(mood);
