@@ -240,8 +240,8 @@ const sloppyAi = async () =>
     const r = R.recommendLocal(SHOWS, { ...base, exclude: many });
     assert.ok(r.picks.every((p) => !many.includes(p.title)));
   });
-  check("catalog sanity: 37 shows, unique titles, price_low <= price_high", () => {
-    assert.strictEqual(SHOWS.length, 37);
+  check("catalog sanity: 38 shows, unique titles, price_low <= price_high", () => {
+    assert.strictEqual(SHOWS.length, 38);
     assert.strictEqual(new Set(SHOWS.map((s) => s.title)).size, SHOWS.length);
     assert.ok(SHOWS.every((s) => s.price_low <= s.price_high && s.runtime_min > 0));
   });
